@@ -1,0 +1,9 @@
+name: 晴空蓝
+appearance: light
+colors:
+  background: "#F8FAFC"
+  border: "#CBD5E1"
+  text: "#0F172A"
+  comment: "#64748B"
+  highlight_background: "#2563EB"
+  highlight_text: "#FFFFFF"

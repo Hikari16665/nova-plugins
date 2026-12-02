@@ -1,0 +1,5 @@
+# Nova 自定义词库示例：<词><Tab><空格分隔拼音>[<Tab><权重>]
+星语输入法	xing yu shu ru fa	1000
+双拼方案	shuang pin fang an	800
+辅助码表	fu zhu ma biao	600
+热重载	re chong zai	500

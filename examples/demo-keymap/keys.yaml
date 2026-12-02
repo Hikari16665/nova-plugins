@@ -1,0 +1,6 @@
+focus: alt
+bindings:
+  select_second: "semicolon"
+  select_third: "apostrophe"
+  page_up: "minus"
+  page_down: "equal"

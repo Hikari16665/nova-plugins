@@ -1,0 +1,11 @@
+id: demo-hook
+type: hook
+name: 示例 Lua 钩子
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.5.5
+hook_point: on_translate
+priority: 10
+files:
+  hook.lua: f57aebdec5dc552470308b59c5ced0213ded002dd6fa8b95c7c3481bd18594c0

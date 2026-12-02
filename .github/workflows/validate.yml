@@ -1,0 +1,36 @@
+name: Validate Plugins
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate example plugins with novaplugin.py
+        run: |
+          if [ -f scripts/novaplugin.py ]; then
+            python3 scripts/novaplugin.py check examples/*
+          else
+            echo "scripts/novaplugin.py not present; verifying manifest.yaml files exist"
+            python3 -c "
+import pathlib, sys
+dirs = [p for p in sorted(pathlib.Path('examples').iterdir()) if p.is_dir()]
+if not dirs:
+    sys.exit('No example plugin directories found')
+missing = [str(p) for p in dirs if not (p / 'manifest.yaml').is_file()]
+if missing:
+    sys.exit(f'Missing manifest.yaml in: {missing}')
+print(f'Verified {len(dirs)} example plugin directories')
+"
+          fi

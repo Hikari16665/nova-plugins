@@ -1,0 +1,9 @@
+id: demo-keymap
+type: keymap
+name: 示例键位映射
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.5.5
+files:
+  keys.yaml: 7f40ad09b7b103ff62f518918cf6bc53185419538e0ddf88d34cbaf5a0e55751

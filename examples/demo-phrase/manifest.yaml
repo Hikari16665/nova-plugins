@@ -1,0 +1,9 @@
+id: demo-phrase
+type: phrase
+name: 示例快捷短语
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.5.5
+files:
+  phrases.tsv: e834288570dd25dada08751566b57aec3eb5b2d95e27a6953a9579745794894e

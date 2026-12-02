@@ -1,0 +1,9 @@
+id: demo-dict
+type: dict
+name: 示例自定义词库
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.5.5
+files:
+  words.tsv: 2734e8953f1d4448d71a154027c6563dc5aebaa023f7378311dd0374576a96d5

@@ -1,0 +1,10 @@
+id: demo-theme
+type: theme
+name: 示例晴空主题
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.5.5
+appearance: light
+files:
+  theme.yaml: 5dc63a518bdfd3298e098ce6cf8721c7fd37c899f563515279a374cef972dc87
