@@ -132,6 +132,10 @@ colors:
 - **心智模型**：声明快捷键或修饰键映射，用于定制交互按键。
 - **必须文件**：`keys.yaml`（非空 UTF-8 YAML）。
 - **可选 manifest 字段**：`bindings`。
+- **支持的 `bindings` 动作**（格式 `<按键>: <动作>[:<方向>]`）：
+  - `letter`（`±1`，逐字母移动光标）、`syllable`（`±1`，按音节移动光标）、`focus`（`±1`，切换焦点词块）、`resize`（`±1`，伸缩焦点词块）
+  - `toggle_ascii`（中/英文切换）、`toggle_punct`（中/英文标点切换）、`toggle_full_shape`（全/半角切换）
+  - `page`（`-1` 上一页 / `1` 下一页）、`select_char`（以词定字：`-1` 首字 / `1` 末字）
 
 ```yaml
 # manifest.yaml
@@ -150,10 +154,13 @@ files:
 # keys.yaml
 focus: alt
 bindings:
-  select_second: "semicolon"
-  select_third: "apostrophe"
-  page_down: "equal"
-  page_up: "minus"
+  ctrl+space: toggle_ascii
+  ctrl+.: toggle_punct
+  shift+space: toggle_full_shape
+  minus: page:-1
+  equal: page:1
+  bracketleft: select_char:-1
+  bracketright: select_char:1
 ```
 
 ### 5. `shuangpin`（双拼方案）

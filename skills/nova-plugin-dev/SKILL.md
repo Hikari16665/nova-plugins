@@ -22,7 +22,7 @@ Prefer pure data plugins over `hook` whenever possible:
 - Static text expansion by code → `phrase` (`phrases.tsv`)
 - Custom words with pinyin & frequency → `dict` (`words.tsv`)
 - UI colors / appearance → `theme` (`theme.yaml`)
-- Keybinding / shortcut overrides → `keymap` (`keys.yaml`)
+- Keybinding / shortcut overrides → `keymap` (`keys.yaml`, supports `letter`, `syllable`, `focus`, `resize`, `toggle_ascii`, `toggle_punct`, `toggle_full_shape`, `page`, `select_char`)
 - Double-pinyin two-key table → `shuangpin` (`keys.tsv`)
 - Auxiliary shape-code table → `aux` (`aux.tsv`)
 - Pure shape-based input table → `table` (`table.tsv`)
