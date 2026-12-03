@@ -436,3 +436,13 @@ python3 scripts/novaplugin.py pack ./examples/demo-phrase demo-phrase.novaplugin
    - 将打包好的 `<id>.novaplugin` 上传至 GitHub Release 或 HTTPS 静态存储。
    - 在本仓库根目录 `external.json` 中添加插件元数据、`download_url`（`https://...`）、64 位小写 `sha256` 与字节数 `size`。
    - 运行 `python3 scripts/build_registry.py` 更新 `registry.json` 并提交 PR。
+
+---
+
+## 八、主干保护红线与反模式（必读）
+
+Nova 的核心体验是「整句首选稳定、辅助码精确、扩展零副作用」。开发 `type: hook` / `type: algebra` 插件时必须遵守以下红线：
+
+1. **严禁污染主解码通道**：不要在增强插件中篡改 `ctx.input`、覆盖 `cands[1]` 首选整句，或试图把全局单声母简拼塞入 `speller/algebra`（这会激活 `librime` 全图的 `abbrev` 边，把不含形码的简拼表混入主解码，同时破坏主候选排序、辅助码筛字与语言模型上下文重选）。所有简拼、纠错、缩写增强均须在后置 `on_filter` 只读查询，并通过 `nova.tree.add_alts(...)` 挂载为备选。
+2. **辅助码与打错键状态绝对优先**：当 `info.input:gsub("V", ""):find("%u")` 为真（用户正在输入大写或反引号引导的辅助码），或词块树存在 `x`（辅助码筛字列表）/ `t`（打错键纠错尾块）标记时，增强钩子必须立即原样返回 `cands`，绝不抢占编号或破坏筛字。
+3. **完整双拼零打扰**：对于双拼简拼类钩子，当输入串本身已能合法切分成完整双拼（如偶数长度且 `nova.sp_to_zrm(raw, info.id) ~= nil`）且用户未按 `Tab` 聚焦词块时，不主动弹出跨音节简拼词，确保正常打字与未装插件时完全一致。

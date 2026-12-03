@@ -53,12 +53,18 @@ return {
         local raw = info.raw
         local n = #raw
         if n == 0 or n % 2 == 0 or not raw:match("^[a-z;]+$") then return cands end
+        if info.input:gsub("V", ""):find("%u") then return cands end
         if not nova.alt_gate_allow(ctx) then return cands end
 
         local z = nova.sp_initial(raw:sub(n, n), info.id)
         if not z then return cands end
 
         local blocks = nova.tree.blocks(ctx)
+        for _, b in ipairs(blocks) do
+            local fl = b.flags or ""
+            local head = fl:match("^([^a]*)") or fl
+            if head:find("[xt]") then return cands end
+        end
 
         -- 1. 单字母声母（#raw == 1，尚未形成词块树）
         if n == 1 and #blocks == 0 then

@@ -90,14 +90,21 @@ return {
         local info = nova.layout(ctx)
         if info.is_table then return cands end
         local raw = info.raw
-        if #raw == 0 or not raw:match("^[A-Za-z;']+$") then return cands end
+        -- 含大写辅助码或非法字符时静默让路，不干扰辅助码筛字
+        if #raw == 0 or not raw:match("^[a-z;']+$") then return cands end
+        if info.input:gsub("V", ""):find("%u") then return cands end
 
-        local clean_raw = raw:gsub("'", ""):lower()
+        local clean_raw = raw:gsub("'", "")
         last_whole_raw = clean_raw
         last_block_raw = ""
 
         local blocks = nova.tree.blocks(ctx)
         if #blocks == 0 then return cands end
+        for _, b in ipairs(blocks) do
+            local fl = b.flags or ""
+            local head = fl:match("^([^a]*)") or fl
+            if head:find("[xt]") then return cands end
+        end
 
         local target = blocks[#blocks]
         for _, b in ipairs(blocks) do

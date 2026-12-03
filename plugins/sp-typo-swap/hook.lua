@@ -6,10 +6,16 @@ return {
         if not info.is_shuangpin then return cands end
         local raw = info.raw
         if #raw < 2 or not raw:match("^[a-z;]+$") then return cands end
+        if info.input:gsub("V", ""):find("%u") then return cands end
         if not nova.alt_gate_allow(ctx) then return cands end
 
         local blocks = nova.tree.blocks(ctx)
         if #blocks == 0 or #raw ~= #info.input then return cands end
+        for _, b in ipairs(blocks) do
+            local fl = b.flags or ""
+            local head = fl:match("^([^a]*)") or fl
+            if head:find("[xt]") then return cands end
+        end
 
         local target = blocks[#blocks]
         for _, b in ipairs(blocks) do

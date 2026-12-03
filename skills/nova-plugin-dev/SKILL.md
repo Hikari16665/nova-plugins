@@ -86,3 +86,7 @@ python3 /Users/chenyibin/Documents/prj/nova-ime/nova-macos/scripts/nova_plugin_c
    - `nova.storage` persists per-plugin key-value pairs (max 1,000 keys, 4 KB per value, 64 KB total).
 4. **Fast-Path Non-Matching Inputs**:
    - Return `nil` or `cands` immediately on non-matching layouts/inputs so typing latency stays well under `0.05 ms`.
+5. **Core Pipeline Isolation & Auxiliary-Code Priority (Non-Negotiable)**:
+   - **Never** mutate `ctx.input`, override `cands[1]` primary sentence ordering, or inject global consonant `abbrev` rules into `speller/algebra` for shuangpin jianpin/typo/abbreviation enhancements (activating `librime` `abbrev` edges mixes `nova_wx_jp` without aux codes into the main DAG, breaking candidate order, aux filtering, and LM repick). Always append side-channel alternatives via `nova.tree.add_alts` inside `on_filter`.
+   - **Always** bail out immediately whenever `info.input:gsub("V", ""):find("%u")` is truthy (active uppercase or backtick auxiliary code) or any block flag header contains `x` (aux list) or `t` (typo tail).
+   - For shuangpin jianpin hooks (`sp-jianpin`), when unfocused and `raw` is already a valid complete even-length shuangpin sequence (`nova.sp_to_zrm(raw, info.id) ~= nil`), do NOT inject cross-syllable jianpin noise.

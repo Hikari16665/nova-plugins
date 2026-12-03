@@ -58,11 +58,22 @@ return {
         local info = nova.layout(ctx)
         if not info.is_shuangpin then return cands end
         local raw = info.raw
+        -- 辅助码输入或含大写字母时立即静默让路，绝不干扰辅助码筛字与主候选
         if #raw < 2 or #raw > 8 or not raw:match("^[a-z;]+$") then return cands end
+        if info.input:gsub("V", ""):find("%u") then return cands end
+        -- 未聚焦词块时，若当前整串已是合法完整双拼（如 gvdh），不主动弹出跨音节简拼打扰正常打字
+        if not info.focused and #raw % 2 == 0 and nova.sp_to_zrm(raw, info.id) ~= nil then
+            return cands
+        end
         if not nova.alt_gate_allow(ctx) then return cands end
 
         local blocks = nova.tree.blocks(ctx)
         if #blocks == 0 then return cands end
+        for _, b in ipairs(blocks) do
+            local fl = b.flags or ""
+            local head = fl:match("^([^a]*)") or fl
+            if head:find("[xt]") then return cands end
+        end
 
         local target = blocks[#blocks]
         for _, b in ipairs(blocks) do

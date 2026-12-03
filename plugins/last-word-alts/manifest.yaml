@@ -8,4 +8,4 @@ min_nova: 1.0.6
 description: 无焦点时始终展开末尾词块的同音备选词，直接按数字键选重无需先按 Tab
 files:
   README.md: 8e0099d0c55841b115b497dcb09855f90f363bd17c75d74b5e036d037c9ebd3a
-  hook.lua: a1b45f38be99ea47272386820c234422f9ee4c1a63ac921e8e4b780609ebf61e
+  hook.lua: b355cff9592df0f8cda9841000e8a1481f678105eada8ff943462592ae603b00

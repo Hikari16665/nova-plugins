@@ -10,6 +10,7 @@ return {
     on_filter = function(cands, ctx)
         local info = nova.layout(ctx)
         if info.is_table or info.focused then return cands end
+        if info.input:gsub("V", ""):find("%u") then return cands end
         if #cands > 0 and (cands[1].type == "english" or cands[1].type == "nova_phrase") then
             return cands
         end

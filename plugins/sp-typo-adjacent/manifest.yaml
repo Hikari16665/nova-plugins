@@ -8,4 +8,4 @@ min_nova: 1.0.6
 description: 双拼键盘邻键误按自动纠错，提供相邻键替换词组备选并同步修正编码
 files:
   README.md: 75e08a5e743df299087f8b3dc505684d146da66a1d3ad2f84587e0a30139f90e
-  hook.lua: e40def260799082e9900864040c07afdcd7acc4d37c6d43753f7caf28920f576
+  hook.lua: 159e0ddc23eb7ef3991d7954296a97e98f17166cf35821adbee0787ba9c708d3
