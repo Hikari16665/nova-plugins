@@ -1,11 +1,11 @@
 ---
 name: nova-plugin-dev
-description: Develop, validate, benchmark, install, and roll back Nova 星语输入法 (v1.0.5.5+) plugins using nova_plugin_cli.py and Nova's data-first + sandboxed-hook architecture.
+description: Develop, validate, benchmark, install, and roll back Nova 星语输入法 (v1.0.6+) plugins using nova_plugin_cli.py and Nova's data-first + sandboxed-hook architecture.
 ---
 
 # Nova Plugin Development Skill
 
-Use this skill when creating, modifying, debugging, or installing plugins for Nova 星语输入法 (`v1.0.5.5+`).
+Use this skill when creating, modifying, debugging, or installing plugins for Nova 星语输入法 (`v1.0.6+`).
 
 ## Core Workflow (Agent Harness)
 
@@ -26,16 +26,22 @@ Prefer pure data plugins over `hook` whenever possible:
 - Double-pinyin two-key table → `shuangpin` (`keys.tsv`)
 - Auxiliary shape-code table → `aux` (`aux.tsv`)
 - Pure shape-based input table → `table` (`table.tsv`)
+- Fuzzy pinyin / spelling algebra rules for quanpin → `algebra` (`rules.tsv`: `<kind>\t<from>\t<to>[\t<cost>]`, `kind` in `initial | final | syllable`)
+- Third-party local GGUF language model (`v1.0.6+`, default OFF) → `model` (`model.gguf` starting with ASCII `GGUF`; optional `arch` in `gpt2 | llama`, `tokenizer` filename listed in `files:`, positive integer `context`, `tau` and `repick_tau` strictly between `0` and `1`, and `eval:` map with `dataset`/`exact`/`strict`)
 - Dynamic key handling, candidate generation, filtering, or commit side-effects → `hook` (`hook.lua`)
 
-### 3. Author `manifest.yaml` + Payload in a Clean Directory
+### 3. Author `manifest.yaml`, `README.md`, and Payload in a Clean Directory
 - Directory name **must match** `id` (`^[a-z0-9_-]{1,64}$`, `quanpin` is reserved).
+- **Always write a clear `description` and `README.md`** when authoring any plugin:
+  - Put a concise one-line `description` in `manifest.yaml` so users can immediately see what the plugin does in the Plugins Manager list.
+  - Include a `README.md` (UTF-8, max 256 KB, listed in `files:` with its SHA-256 hash) explaining what the plugin provides, usage/trigger examples, configuration or model details, and caveats.
 - `manifest.yaml` uses Nova's strict YAML subset:
   - Top-level `key: value`, flow lists `[a, b]`, flow maps `{a: b}`, or 2-space indented child maps/lists.
   - **No tabs** for indentation.
   - Required keys: `id`, `type`, `name`, `version`, `author`, `license`, `files`.
-  - Optional keys: `homepage`, `source`, `min_nova`.
+  - Common optional keys: `description`, `homepage`, `source`, `min_nova`.
 - Non-hook plugins **cannot** contain `.lua`, `.py`, `.sh`, or any executable/script extensions.
+- `.gguf` and `.json` files are **only** allowed in `type: model` plugins.
 - No subdirectories or symlinks inside a plugin directory (only regular files).
 
 ### 4. Validate, Fix Hashes, and Benchmark

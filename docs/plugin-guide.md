@@ -1,6 +1,6 @@
 # 深入浅出 Nova 插件开发指南
 
-本文面向插件作者与 AI Agent，介绍 Nova 星语输入法（`v1.0.5.5+`）的插件设计哲学、8 种插件类型的选型与最小示例、`hook.lua` 沙盒模型，以及本地开发与打包闭环。
+本文面向插件作者与 AI Agent，介绍 Nova 星语输入法（`v1.0.6+`）的插件设计哲学、10 种插件类型的选型与最小示例、`hook.lua` 沙盒模型，以及本地开发与打包闭环。
 
 ---
 
@@ -8,7 +8,7 @@
 
 Nova 的插件系统遵循三条核心原则：
 
-1. **数据优先（Data-First）**：除 `hook` 外的 7 种插件都是**纯数据**（TSV 码表或 YAML 配置）。非 `hook` 插件目录中禁止出现 `.lua`、`.py`、`.sh` 或任何可执行文件，导入时直接拒绝。
+1. **数据优先（Data-First）**：除 `hook` 外的 9 种插件都是**纯数据**（TSV 码表、YAML 配置或 GGUF 模型权重）。非 `hook` 插件目录中禁止出现 `.lua`、`.py`、`.sh` 或任何可执行文件，导入时直接拒绝；`.gguf` 与 `.json` 文件仅允许出现在 `model` 插件中。
 2. **受限沙盒（Sandboxed Hooks）**：需要动态逻辑时才使用 `hook` 插件。`hook.lua` 运行在 `nova_hooks.lua` 提供的严格沙盒中，无 OS / IO 访问权限，且每次调用受 **25,000 条指令上限**保护。
 3. **热加载与零重部署（`nova_plugins_gen` Hot Reload, Zero Redeploy）**：导入、删除或开关插件时，Nova 会递增会话属性 `nova_plugins_gen`。Lua 引擎检测到代次变化后自动重载，无需重启系统或重新部署方案。
 
@@ -29,11 +29,13 @@ Nova 的插件系统遵循三条核心原则：
 | `shuangpin` | 两键 → 音节映射表 | `keys.tsv` | 自定义双拼方案（如小鹤、微软、搜狗风格） |
 | `aux` | 单字 → 双字母辅助码 | `aux.tsv` | 形码辅助筛字（全拼与双拼均可使用） |
 | `table` | 编码 → 字词（形码） | `table.tsv` | 五笔、仓颉等纯形码输入方案 |
+| `algebra` | 全拼模糊音/拼写等价规则 | `rules.tsv` | 自定义声母、韵母、整音节模糊音映射 |
+| `model` | 第三方本地语言模型 | `model.gguf` | 自定义 GPT-2 / Llama 架构 GGUF 整句模型 |
 | `hook` | 沙盒化 Lua 回调 | `hook.lua` | 动态计算、实时时间/UUID、候选词改写、上屏联动 |
 
 ---
 
-## 三、`manifest.yaml` 规范
+## 三、`manifest.yaml` 与 `README.md` 规范
 
 每个插件目录下必须有 `manifest.yaml`，且**目录名必须与 `id` 一致**。
 
@@ -43,12 +45,20 @@ Nova 的插件系统遵循三条核心原则：
 > - `#` 开头或空格后的 `#` 为注释
 
 **必填字段**：`id`、`type`、`name`、`version`、`author`、`license`、`files`。  
-**常用可选字段**：`homepage`、`source`、`min_nova`（例如 `1.0.5.5`）。  
+**常用可选字段**：`description`、`homepage`、`source`、`min_nova`（例如 `1.0.6`）。  
 **约束**：`id` 须满足 `^[a-z0-9_-]{1,64}$`，且 `quanpin` 为 Nova 保留字，不可用作插件 `id`。
+
+### 编写 `description` 与 `README.md`（作者与 AI Agent 最佳实践）
+
+所有类型的插件均支持附带一份可选的 `README.md`（必须为合法 UTF-8 文本，大小不超过 **256 KB**，并与其他文件一样写入 `manifest.yaml` 的 `files:` SHA-256 校验列表）。Nova 的独立插件管理器窗口会直接渲染 `description` 与 `README.md`。
+
+**对于插件作者与 AI Agent**：每次新建或更新插件时，都应做到：
+1. 在 `manifest.yaml` 中填写清晰简明的一句话 `description`（说明插件作用、触发方式或适用人群）。
+2. 在插件根目录编写 `README.md`，写明功能简介、使用示例/触发方式、配置说明与注意事项，并在封装/校验时将其纳入 `files:`。
 
 ---
 
-## 四、8 种插件类型详解与最小示例
+## 四、10 种插件类型详解与最小示例
 
 ### 1. `phrase`（快捷短语）
 
@@ -242,7 +252,75 @@ a	工
 aa	式
 ```
 
-### 8. `hook`（Lua 钩子）
+### 8. `algebra`（全拼拼写/模糊音规则）
+
+- **心智模型**：为全拼（`quanpin`）提供自定义模糊音或拼写等价规则，与内置模糊音开关协同生效。
+- **必须文件**：`rules.tsv`（UTF-8，空行与 `#` 注释忽略，至少 1 条规则；每行 `<kind>\t<from>\t<to>[\t<cost>]`）。
+  - `<kind>`：`initial`（声母）、`final`（韵母）或 `syllable`（整音节）。
+  - `<from>`、`<to>`：小写 ASCII 拼音（`[a-z]+`），双向生效。
+  - `<cost>`：可选正数代价，默认为 `1`。
+
+```yaml
+# manifest.yaml
+id: demo-algebra
+type: algebra
+name: 南方常见模糊音
+description: 为全拼添加 z/zh、c/ch、s/sh 与 n/l 双向模糊音
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.5.5
+files:
+  README.md: <sha256>
+  rules.tsv: <sha256>
+```
+
+```tsv
+# rules.tsv
+initial	z	zh	1
+initial	c	ch	1
+initial	s	sh	1
+initial	n	l	1.2
+```
+
+### 9. `model`（第三方语言模型，`1.0.6+`）
+
+- **心智模型**：打包第三方 GGUF 本地语言模型，供 Nova 在本地整句推理时切换使用。模型插件默认**关闭**，需用户在插件管理器确认后手动开启。
+- **必须文件**：`model.gguf`（非空，文件头前 4 字节必须为 ASCII `GGUF`）。
+- **文件扩展名限制**：`.gguf` 与 `.json`（如分词器）**仅允许**在 `type: model` 插件中出现；脚本和可执行文件一律禁止。
+- **可选 manifest 字段**：
+  - `arch`：`gpt2` 或 `llama`（默认 `gpt2`）。
+  - `tokenizer`：分词器相对文件名（必须在 `files:` 中列出）。
+  - `context`：正整数，模型上下文长度。
+  - `tau`、`(0, 1)` 之间的浮点数；`repick_tau`、`(0, 1)` 之间的浮点数。
+  - `eval`：作者自报评测成绩映射（`dataset`、`exact`、`strict`）。
+
+```yaml
+# manifest.yaml
+id: demo-model
+type: model
+name: 示例轻量语言模型
+description: 面向日常聊天的 Llama 架构量化整句模型
+version: 1.0.0
+author: Nova Community
+license: Apache-2.0
+min_nova: 1.0.6
+arch: llama
+tokenizer: tokenizer.json
+context: 512
+tau: 0.35
+repick_tau: 0.8
+eval:
+  dataset: nova-eval v1
+  exact: 0.8298
+  strict: 0.7955
+files:
+  README.md: <sha256>
+  model.gguf: <sha256>
+  tokenizer.json: <sha256>
+```
+
+### 10. `hook`（Lua 钩子）
 
 - **心智模型**：当静态码表无法满足需求（如动态生成文本、按上下文过滤候选词、监听上屏）时，通过 `hook.lua` 接入沙盒化回调。
 - **必须文件**：`hook.lua`（UTF-8 Lua 文件，返回一个包含可选回调的表）。
