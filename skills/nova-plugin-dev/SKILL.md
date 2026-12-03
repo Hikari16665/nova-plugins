@@ -28,7 +28,7 @@ Prefer pure data plugins over `hook` whenever possible:
 - Pure shape-based input table → `table` (`table.tsv`)
 - Fuzzy pinyin / spelling algebra rules for quanpin → `algebra` (`rules.tsv`: `<kind>\t<from>\t<to>[\t<cost>]`, `kind` in `initial | final | syllable`)
 - Third-party local GGUF language model (`v1.0.6+`, default OFF) → `model` (`model.gguf` starting with ASCII `GGUF`; optional `arch` in `gpt2 | llama | qwen2 | qwen3 | qwen35` (Nova auto-picks the mode: Mode A char-aligned beam for gpt2-chinese / char + ASCII BPE llama vocabularies; Mode B whole-sentence rerank for general-BPE models such as Qwen2.5/Qwen3/Qwen3.5/MiniCPM/Llama-3.2), `tokenizer` filename listed in `files:`, positive integer `context`, `tau` and `repick_tau` strictly between `0` and `1`, and `eval:` map with `dataset`/`exact`/`strict`)
-- Dynamic key handling, candidate generation, filtering, or commit side-effects → `hook` (`hook.lua`)
+- Dynamic key handling, candidate generation, word-tree alternative injection, typo correction, persistent memory, or pause-triggered refresh → `hook` (`hook.lua`, Plugin API v2: `nova.settings`, `nova.storage`, `nova.lookup`, `nova.layout`, `nova.sp_to_zrm`, `nova.sp_initial`, `nova.tree`, `nova.commit_text`, `nova.request_idle`, `on_idle`)
 
 ### 3. Author `manifest.yaml`, `README.md`, and Payload in a Clean Directory
 - Directory name **must match** `id` (`^[a-z0-9_-]{1,64}$`, `quanpin` is reserved).
@@ -39,7 +39,7 @@ Prefer pure data plugins over `hook` whenever possible:
   - Top-level `key: value`, flow lists `[a, b]`, flow maps `{a: b}`, or 2-space indented child maps/lists.
   - **No tabs** for indentation.
   - Required keys: `id`, `type`, `name`, `version`, `author`, `license`, `files`.
-  - Common optional keys: `description`, `homepage`, `source`, `min_nova`.
+  - Common optional keys: `description`, `homepage`, `source`, `min_nova`, `settings` (2-space indented map of `{type: bool|slider|select, label: "...", default: ...}` rendered natively in macOS & Windows Plugin Manager).
 - Non-hook plugins **cannot** contain `.lua`, `.py`, `.sh`, or any executable/script extensions.
 - `.gguf` and `.json` files are **only** allowed in `type: model` plugins.
 - No subdirectories or symlinks inside a plugin directory (only regular files).
@@ -74,8 +74,9 @@ python3 /Users/chenyibin/Documents/prj/nova-ime/nova-macos/scripts/nova_plugin_c
 2. **File Reading**:
    - Only read files bundled inside the plugin directory via `nova.read_file("relative_name")`.
    - Path traversal (`..`), absolute paths, and symlinks are blocked.
-3. **Instruction Circuit Breaker**:
-   - Each hook invocation is capped at **25,000 Lua instructions**; exceeding it or throwing an error disables the hook.
+3. **Instruction Circuit Breaker & Plugin API v2**:
+   - Each hook invocation is capped at **50,000 Lua instructions** (and 64 `nova.lookup` queries); exceeding it or throwing an error disables the hook.
+   - Use `nova.storage` for per-plugin key-value persistence (up to 1,000 keys / 64 KB), `nova.settings` for user-configurable controls, `nova.tree.add_alts` to append word-block alternatives, `nova.commit_text` for one-key commits, and `nova.request_idle(ctx, ms)` + `on_idle(ctx)` to defer expensive candidate expansions until typing pauses.
 4. **Fast-Path Non-Matching Inputs**:
    - In `on_key`, `on_translate`, `on_filter`, and `on_commit`, return `nil` immediately when the input/key does not match your trigger so typing latency stays well under 5 ms.
 5. **No Extra Scripts**:

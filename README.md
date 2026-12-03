@@ -39,7 +39,9 @@ nova-plugins/
 │   ├── demo-dict/               # 词库插件示例（type: dict）
 │   ├── demo-theme/              # 主题插件示例（type: theme）
 │   ├── demo-keymap/             # 键位映射插件示例（type: keymap）
-│   └── demo-hook/               # Lua 钩子插件示例（type: hook）
+│   ├── demo-hook/               # Lua 钩子最小示例（type: hook）
+│   ├── game-banter/             # 游戏快捷对线 / 一键直发与语录记忆（Plugin API v2）
+│   └── shuangpin-pro/           # 双拼简拼·邻键/顺序纠错·缩写记忆·停顿刷新（Plugin API v2）
 └── .github/
     └── workflows/
         └── validate.yml         # CI 自动校验示例与插件目录

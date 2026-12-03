@@ -323,39 +323,69 @@ files:
   tokenizer.json: <sha256>
 ```
 
-### 10. `hook`（Lua 钩子）
+### 10. `hook`（Lua 钩子，Plugin API v2）
 
-- **心智模型**：当静态码表无法满足需求（如动态生成文本、按上下文过滤候选词、监听上屏）时，通过 `hook.lua` 接入沙盒化回调。
+- **心智模型**：当静态码表无法满足需求（如动态生成文本、双拼纠错/简拼扩展、一键快捷键上屏、上屏记忆、停顿自动刷新候选）时，通过 `hook.lua` 接入沙盒化回调。
 - **必须文件**：`hook.lua`（UTF-8 Lua 文件，返回一个包含可选回调的表）。
-- **可选 manifest 字段**：`hook_point`、`priority`。
+- **可选 manifest 字段**：`hook_point`、`priority`、`settings`（声明式插件设置 UI，见下节）。
 
 ---
 
-## 五、`hook.lua` 沙盒模型与安全边界
+## 五、声明式插件设置（`settings`）与 `hook.lua` 沙盒模型（Plugin API v2）
 
-`hook.lua` 在 `nova_hooks.lua` 构建的独立沙盒环境中执行：
+### 1. 声明式插件设置（`manifest.yaml` `settings:`）
 
-### 1. 支持的四个回调
+插件可在 `manifest.yaml` 中声明 `settings:`（严格保持 2 空格子层缩进，每项为单行 `{...}` 映射），Nova 的 macOS 与 Windows 插件管理器会自动渲染原生勾选框、滑块与下拉菜单，修改即时写入 `<用户目录>/plugin_settings/<id>.tsv` 并热重载：
+
+```yaml
+settings:
+  auto_show: {type: bool, label: "自动显示新增备选", default: true}
+  idle_delay: {type: slider, label: "停顿时间", min: 0, max: 5, step: 0.5, default: 2.0, unit: "秒", hint: "0 秒立即显示"}
+  hotkey: {type: select, label: "一键直发热键", options: "f8:F8 键|f9:F9 键|none:关闭", default: "f8"}
+```
+
+支持三种控件类型：
+- `bool`：`default` 为 `true` 或 `false`，在 `nova.settings.<key>` 中读取为布尔值。
+- `slider`：必填数字 `min`、`max`、`default`（满足 `min <= default <= max` 且 `min < max`），可选正数 `step`、单位 `unit`、说明 `hint`；读取为数值。
+- `select`：`options` 格式为 `值1:显示名1|值2:显示名2`，`default` 须在值列表中；读取为字符串。
+
+### 2. 支持的五个回调
 
 `hook.lua` 应返回一个 table，按需实现以下任意回调：
 
-- `on_key(key, ctx)`：按键事件到达时触发。返回 `true` 表示消费该按键（`kAccepted`），返回 `nil` 或 `false` 表示放行（`kNoop`）。
-- `on_translate(input, seg, ctx)`：编码翻译阶段触发。可返回候选词列表（支持字符串或 `{ text = "...", comment = "..." }` 表），未匹配时请直接返回 `nil`。
-- `on_filter(candidates, ctx)`：候选词过滤阶段触发。接收候选列表并返回处理后的列表。
-- `on_commit(text, ctx)`：用户上屏文本时触发，用于记录状态或联动属性。
+- `on_key(key, ctx)`：按键事件到达时触发。返回 `true` 表示消费该按键（`kAccepted`），返回 `nil` 或 `false` 表示放行（`kNoop`）。可配合 `nova.commit_text(text)` 实现一键直发上屏。
+- `on_translate(input, seg, ctx)`：编码翻译阶段触发。可返回候选词列表（支持字符串或 `{ text = "...", comment = "...", quality = ... }` 表），未匹配时请直接返回 `nil`。
+- `on_filter(candidates, ctx)`：候选词过滤阶段触发（排在词块树 `nova_tree` 与语言模型之后）。可返回新候选列表，或使用 `nova.tree` 向指定词块追加纠错/简拼/缩写备选。
+- `on_commit(text, ctx)`：用户上屏文本时触发，适合配合 `nova.storage` 做缩写偏好或常用语记忆。
+- `on_idle(ctx)`：当钩子在输入中调用了 `nova.request_idle(ctx, delay_ms)` 且用户停下打字满 `delay_ms` 毫秒时触发；触发后引擎自动重跑过滤流水线，此时 `nova.is_idle(ctx)` 为 `true`。
 
-### 2. 沙盒提供的只读 `nova` API
+### 3. 沙盒提供的只读 `nova` API（v2）
 
-- `nova.id`：当前插件的 `id` 字符串。
-- `nova.dir`：当前插件所在目录路径。
-- `nova.read_file(relpath)`：读取插件目录内的打包数据文件。路径穿越（如 `../`）、绝对路径与符号链接均会被拒绝。
+- **基础与配置**：
+  - `nova.id`、`nova.dir`、`nova.read_file(relpath)`：读取插件包内只读数据文件（阻止 `..` 穿越与绝对路径）。
+  - `nova.settings` / `nova.get_setting(key, fallback)`：只读访问当前插件合并用户修改后的设置值。
+- **受控键值持久化（`nova.storage`）**：
+  - `nova.storage.get(key)`、`nova.storage.set(key, value)`（传 `nil` 删除）、`nova.storage.all()`。
+  - 独立存储于 `<用户目录>/plugin_data/<id>.tsv`，单插件上限 1,000 个键、单值 4 KB、总计 64 KB。
+- **词典查询与双拼映射**：
+  - `nova.lookup(zrm_code, limit)` / `nova.lookup_pinyin(pinyin_str, limit)`：查询主词库、用户词库与已启用 `dict` 插件（单次回调上限 64 次查询）。
+  - `nova.layout(ctx)`：返回 `{ id, is_quanpin, is_shuangpin, is_table, raw, input, focused, cursor }`。
+  - `nova.sp_to_zrm(str, layout_id)`、`nova.sp_initial(ch, layout_id)`、`nova.sp_keys(layout_id)`：自动按用户当前双拼方案（自然码、小鹤、微软、搜狗及任意第三方双拼插件）转换两键音节与单声母简拼码。
+- **词块树与交互控制**：
+  - `nova.tree.blocks(ctx)`：解析当前 `nova_tree` 词块列表。
+  - `nova.tree.add_alts(ctx, block_index, alts, opts)`：向指定词块追加备选（支持 `{ text, from, to, code }`，带 `code` 时选中会自动修正输入串并重解整句）。
+  - `nova.commit_text(text)`：在 `on_key` / `on_idle` 中直接上屏文本。
+  - `nova.request_idle(ctx, delay_ms)` / `nova.is_idle(ctx)`：注册停顿刷新计时（`50–10000 ms`）并判断是否已进入停顿态。
+  - `nova.now_ms()`、`nova.random(m, n)`：安全计时与随机数。
 
-### 3. 禁用全局符号与熔断机制
+完整实战范例可参考仓库内的 `examples/game-banter`（游戏快捷对线）与 `examples/shuangpin-pro`（双拼增强）。
+
+### 4. 禁用全局符号与熔断机制
 
 - **静态扫描拒绝**：导入与校验时若在注释与字符串之外检测到 `os.`、`io.`、`package.`、`debug.`、`require(`、`dofile(`、`loadfile(`，直接拒绝导入。
 - **运行时隔离**：`_G` 以及上述危险全局符号在沙盒中均为 `nil`，仅保留安全标准库子集（如 `string`、`table`、`math`、`utf8`、`pairs`、`ipairs`、`tostring`、`tonumber`、`pcall` 等）。
-- **25,000 指令熔断器**：每次回调执行均受 25,000 条 Lua 指令上限保护。死循环、超时或抛出未捕获错误会立即触发熔断并禁用该钩子，避免卡死输入法。
-- **性能原则**：对不匹配的输入务必在函数入口第一时间 `return nil`（fast-path），确保单次调用远低于 `5 ms` 预算。
+- **50,000 指令熔断器**：每次回调执行均受 50,000 条 Lua 指令上限保护。死循环、超时或抛出未捕获错误会立即触发熔断并禁用该钩子，避免卡死输入法。
+- **性能原则**：对不匹配的输入务必在函数入口第一时间 `return nil`（fast-path），耗时扩展优先结合 `nova.request_idle` 在停顿时计算，确保打字单次调用远低于 `5 ms` 预算。
 
 ---
 
