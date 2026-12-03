@@ -1,0 +1,11 @@
+id: sp-typo-adjacent
+type: hook
+name: 双拼邻键纠错
+version: 1.0.0
+author: Nova
+license: MIT
+min_nova: 1.0.6
+description: 双拼键盘邻键误按自动纠错，提供相邻键替换词组备选并同步修正编码
+files:
+  README.md: 75e08a5e743df299087f8b3dc505684d146da66a1d3ad2f84587e0a30139f90e
+  hook.lua: e40def260799082e9900864040c07afdcd7acc4d37c6d43753f7caf28920f576

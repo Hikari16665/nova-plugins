@@ -1,0 +1,11 @@
+id: sp-typo-swap
+type: hook
+name: 双拼顺序纠错
+version: 1.0.0
+author: Nova
+license: MIT
+min_nova: 1.0.6
+description: 双拼相邻字母顺序颠倒自动纠错，识别交换两键后的合法音节并补齐备选
+files:
+  README.md: 53f5b67be093041daf74368e346446347076dacd58058dbec1acf537fcbf828e
+  hook.lua: 9e4d6c707aac01c3a0f7f9b642255273908a00ab2d6e7d2f37b3a84fbfc83068

@@ -1,0 +1,12 @@
+id: abbrev-memory
+type: hook
+name: 英文缩写与选词记忆
+version: 1.0.0
+author: Nova
+license: MIT
+min_nova: 1.0.6
+description: 中英混输常用英文缩写展开与选词频次记忆，自动将常选缩写候选置顶
+files:
+  README.md: 9e26abedd42a7272ae6eb58dc50c2d93050e7581e6c4c5b0f3f0291c32672d4c
+  abbrevs.tsv: e9d6e317ea2e71b445a1e84c48365cfc7f4df895b04f9ad4eae3396b8fab9af3
+  hook.lua: 7ecb37530fa3bc21024284fe779ca9698d4296c9f32222eff19f2935a0298c2f

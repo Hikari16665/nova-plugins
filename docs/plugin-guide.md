@@ -9,7 +9,7 @@
 Nova 的插件系统遵循三条核心原则：
 
 1. **数据优先（Data-First）**：除 `hook` 外的 9 种插件都是**纯数据**（TSV 码表、YAML 配置或 GGUF 模型权重）。非 `hook` 插件目录中禁止出现 `.lua`、`.py`、`.sh` 或任何可执行文件，导入时直接拒绝；`.gguf` 与 `.json` 文件仅允许出现在 `model` 插件中。
-2. **受限沙盒（Sandboxed Hooks）**：需要动态逻辑时才使用 `hook` 插件。`hook.lua` 运行在 `nova_hooks.lua` 提供的严格沙盒中，无 OS / IO 访问权限，且每次调用受 **25,000 条指令上限**保护。
+2. **受限沙盒（Sandboxed Hooks）**：需要动态逻辑时才使用 `hook` 插件。`hook.lua` 运行在 `nova_hooks.lua` 提供的严格沙盒中，无 OS / IO 访问权限，且每次调用受 **50,000 条指令上限**保护。
 3. **热加载与零重部署（`nova_plugins_gen` Hot Reload, Zero Redeploy）**：导入、删除或开关插件时，Nova 会递增会话属性 `nova_plugins_gen`。Lua 引擎检测到代次变化后自动重载，无需重启系统或重新部署方案。
 
 此外，插件目录采用跨平台统一格式（macOS 与 Windows 通用），并通过 `manifest.yaml` 中的 `files:` SHA-256 摘要校验确保文件完整性。
@@ -26,7 +26,7 @@ Nova 的插件系统遵循三条核心原则：
 | `dict` | 词 + 拼音 → 词库条目 | `words.tsv` | 专业术语、人名地名、网络流行词 |
 | `theme` | 外观与配色声明 | `theme.yaml` | 浅色/深色主题、候选窗配色定制 |
 | `keymap` | 快捷键覆盖 | `keys.yaml` | 选重键、翻页键、辅助修饰键行为 |
-| `shuangpin` | 两键 → 音节映射表 | `keys.tsv` | 自定义双拼方案（如小鹤、微软、搜狗风格） |
+| `shuangpin` | 两键 → 音节映射表 | `keys.tsv` | 自定义双拼方案（如自然码、智能ABC、国标等风格） |
 | `aux` | 单字 → 双字母辅助码 | `aux.tsv` | 形码辅助筛字（全拼与双拼均可使用） |
 | `table` | 编码 → 字词（形码） | `table.tsv` | 五笔、仓颉等纯形码输入方案 |
 | `algebra` | 全拼模糊音/拼写等价规则 | `rules.tsv` | 自定义声母、韵母、整音节模糊音映射 |
@@ -370,15 +370,16 @@ settings:
 - **词典查询与双拼映射**：
   - `nova.lookup(zrm_code, limit)` / `nova.lookup_pinyin(pinyin_str, limit)`：查询主词库、用户词库与已启用 `dict` 插件（单次回调上限 64 次查询）。
   - `nova.layout(ctx)`：返回 `{ id, is_quanpin, is_shuangpin, is_table, raw, input, focused, cursor }`。
-  - `nova.sp_to_zrm(str, layout_id)`、`nova.sp_initial(ch, layout_id)`、`nova.sp_keys(layout_id)`：自动按用户当前双拼方案（自然码、小鹤、微软、搜狗及任意第三方双拼插件）转换两键音节与单声母简拼码。
+  - `nova.sp_to_zrm(str, layout_id)`、`nova.sp_initial(ch, layout_id)`、`nova.sp_keys(layout_id)`：自动按用户当前双拼方案（自然码及任意内置或第三方双拼插件）转换两键音节与单声母简拼码。
 - **词块树与交互控制**：
   - `nova.tree.blocks(ctx)`：解析当前 `nova_tree` 词块列表。
   - `nova.tree.add_alts(ctx, block_index, alts, opts)`：向指定词块追加备选（支持 `{ text, from, to, code }`，带 `code` 时选中会自动修正输入串并重解整句）。
   - `nova.commit_text(text)`：在 `on_key` / `on_idle` 中直接上屏文本。
   - `nova.request_idle(ctx, delay_ms)` / `nova.is_idle(ctx)`：注册停顿刷新计时（`50–10000 ms`）并判断是否已进入停顿态。
+  - `nova.set_alt_gate({ auto_show = bool, idle_ms = number })` / `nova.alt_gate_allow(ctx)`：全局扩展备选停顿门控。门控插件（如 `plugins/idle-reveal`）在加载时调用 `nova.set_alt_gate(...)` 注册用户设定的自动显示开关与停顿毫秒数；各原子增强插件（如 `abbrev-memory`、`sp-jianpin`、`sp-typo-adjacent`、`sp-typo-swap`、`sp-tail-initial`）只需在 `on_filter` 入口检查 `if not nova.alt_gate_allow(ctx) then return cands end` 并声明 `on_idle = function() end`，即可零耦合共享统一的停顿刷新与聚焦放行策略（当未安装门控插件或当前存在焦点词块时，`nova.alt_gate_allow(ctx)` 自动放行返回 `true`）。
   - `nova.now_ms()`、`nova.random(m, n)`：安全计时与随机数。
 
-完整实战范例可参考仓库内的 `examples/game-banter`（游戏快捷对线）与 `examples/shuangpin-pro`（双拼增强）。
+完整实战范例可参考仓库 `plugins/` 目录下的官方插件：`game-banter`（游戏快捷对线）、`idle-reveal`（备选停顿显示）、`last-word-alts`（末词常显备选）、`abbrev-memory`（英文缩写与选词记忆）及 `sp-*` 系列双拼原子增强插件。
 
 ### 4. 禁用全局符号与熔断机制
 
@@ -414,14 +415,24 @@ python3 "$CLI" rollback demo-hook
 
 ### 打包为 `.novaplugin`
 
-`.novaplugin` 本质是一个标准 zip 文件，`manifest.yaml` 位于压缩包根目录。可使用 `novaplugin.py pack` 打包：
+`.novaplugin` 本质是一个标准 zip 文件，`manifest.yaml` 位于压缩包根目录。可直接使用本仓库自带的 `scripts/novaplugin.py` 签名与打包：
 
 ```bash
-python3 /path/to/nova-macos/scripts/novaplugin.py pack ./examples/demo-phrase demo-phrase.novaplugin
+python3 scripts/novaplugin.py seal ./examples/demo-phrase
+python3 scripts/novaplugin.py pack ./examples/demo-phrase demo-phrase.novaplugin --quanpin scripts/nova_quanpin.txt
 ```
 
-或进入插件目录手动打包（注意排除 `.DS_Store` 等无关文件）：
+---
 
-```bash
-cd examples/demo-phrase && zip -r ../../demo-phrase.novaplugin . -x "*.DS_Store"
-```
+## 七、提交到 Nova 插件市场（`registry.json` + `dist/`）
+
+`nova-plugins` 同时承载 Nova 官方插件市场静态源。客户端从 `registry.json` 读取插件列表、说明文档与安装包 SHA-256，支持两种上架方式：
+
+1. **仓库托管上架（推荐轻量数据与 `hook` 插件）**：
+   - 将完整插件目录放入 `plugins/<id>/`（须包含非空 `description:` 与 UTF-8 `README.md`）。
+   - 运行 `python3 scripts/build_registry.py --seal` 自动回填 `files:` SHA-256、生成确定性压缩包 `dist/<id>.novaplugin` 并更新 `registry.json`。
+   - 运行 `python3 scripts/build_registry.py --check` 确认校验全绿后提交 PR。
+2. **外部 Release 注册上架（适合大体积 `model` GGUF 插件或外部仓库）**：
+   - 将打包好的 `<id>.novaplugin` 上传至 GitHub Release 或 HTTPS 静态存储。
+   - 在本仓库根目录 `external.json` 中添加插件元数据、`download_url`（`https://...`）、64 位小写 `sha256` 与字节数 `size`。
+   - 运行 `python3 scripts/build_registry.py` 更新 `registry.json` 并提交 PR。

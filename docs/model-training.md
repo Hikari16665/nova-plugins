@@ -94,18 +94,19 @@ context: 128
 tau: 0.35
 repick_tau: 0.8
 files:
-  - model.gguf
-  - tokenizer.json
-  - README.md
+  README.md: <sha256>
+  model.gguf: <sha256>
+  tokenizer.json: <sha256>
 ```
 
-完整字段、`eval:` 自报成绩的写法、校验命令和打包方式见 [plugin-guide.md](plugin-guide.md)。打包前可以先本地校验：
+完整字段、`eval:` 自报成绩的写法、校验命令和打包方式见 [plugin-guide.md](plugin-guide.md)。打包前先用本仓库自带的 `scripts/novaplugin.py` 回填哈希并校验打包：
 
 ```bash
-python3 scripts/novaplugin.py check my-model
+python3 scripts/novaplugin.py seal my-model
+python3 scripts/novaplugin.py pack my-model my-model.novaplugin
 ```
 
-（`novaplugin.py` 来自 Nova 主仓库的 `scripts/`。）
+如需上架到 Nova 插件市场，推荐将 `my-model.novaplugin` 上传至 GitHub Release，并通过本仓库根目录 `external.json` 提交下载链接、文件字节数与 SHA-256，运行 `python3 scripts/build_registry.py` 刷新 `registry.json`。
 
 ## 常见问题
 

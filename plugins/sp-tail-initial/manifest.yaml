@@ -1,0 +1,11 @@
+id: sp-tail-initial
+type: hook
+name: 末尾声母简拼
+version: 1.0.0
+author: Nova
+license: MIT
+min_nova: 1.0.6
+description: 双拼句末单声母补全常用助词与单字（如 l→了、d→的、m→吗、n→呢、b→吧）
+files:
+  README.md: 38e562be55e26f6a009b645d25d0fd878a252cc419c75e427d531cf5dddb5af0
+  hook.lua: 446035dfe1c14d2095c56a8b67d5bb3fbf7d6e6f01e7f191c992685362f83154

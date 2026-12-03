@@ -17,20 +17,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Validate example plugins with novaplugin.py
+      - name: Validate example and marketplace plugins
         run: |
-          if [ -f scripts/novaplugin.py ]; then
-            python3 scripts/novaplugin.py check examples/*
-          else
-            echo "scripts/novaplugin.py not present; verifying manifest.yaml files exist"
-            python3 -c "
-import pathlib, sys
-dirs = [p for p in sorted(pathlib.Path('examples').iterdir()) if p.is_dir()]
-if not dirs:
-    sys.exit('No example plugin directories found')
-missing = [str(p) for p in dirs if not (p / 'manifest.yaml').is_file()]
-if missing:
-    sys.exit(f'Missing manifest.yaml in: {missing}')
-print(f'Verified {len(dirs)} example plugin directories')
-"
-          fi
+          python3 scripts/novaplugin.py check examples/* plugins/* --quanpin scripts/nova_quanpin.txt
+
+      - name: Verify dist packages and registry.json
+        run: |
+          python3 scripts/build_registry.py --check
