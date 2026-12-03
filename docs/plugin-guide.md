@@ -289,7 +289,10 @@ initial	n	l	1.2
 - **必须文件**：`model.gguf`（非空，文件头前 4 字节必须为 ASCII `GGUF`）。
 - **文件扩展名限制**：`.gguf` 与 `.json`（如分词器）**仅允许**在 `type: model` 插件中出现；脚本和可执行文件一律禁止。
 - **可选 manifest 字段**：
-  - `arch`：`gpt2` 或 `llama`（默认 `gpt2`）。
+  - `arch`：`gpt2`、`llama`、`qwen2`、`qwen3` 或 `qwen35`（默认 `gpt2`）。Nova 按 `arch` 与词表自动选择推理模式：
+    - **模式 A（字对齐束搜索）**：`gpt2` / `llama` 且词表按汉字对齐（如 gpt2-chinese，或「单字 + ASCII BPE」的 llama 类词表）。每次按键更快。
+    - **模式 B（整句重排）**：Qwen2.5 / Qwen3 / Qwen3.5 / MiniCPM / Llama-3.2 这类通用 BPE 词表的模型（`qwen2`、`qwen3`、`qwen35` 以及通用 BPE 的 `llama`）。无需改词表即可使用，但每次按键更慢。
+    - 训练与转换见 [model-training.md](model-training.md)。
   - `tokenizer`：分词器相对文件名（必须在 `files:` 中列出）。
   - `context`：正整数，模型上下文长度。
   - `tau`、`(0, 1)` 之间的浮点数；`repick_tau`、`(0, 1)` 之间的浮点数。

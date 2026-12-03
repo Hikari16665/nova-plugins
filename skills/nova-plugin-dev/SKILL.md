@@ -27,7 +27,7 @@ Prefer pure data plugins over `hook` whenever possible:
 - Auxiliary shape-code table → `aux` (`aux.tsv`)
 - Pure shape-based input table → `table` (`table.tsv`)
 - Fuzzy pinyin / spelling algebra rules for quanpin → `algebra` (`rules.tsv`: `<kind>\t<from>\t<to>[\t<cost>]`, `kind` in `initial | final | syllable`)
-- Third-party local GGUF language model (`v1.0.6+`, default OFF) → `model` (`model.gguf` starting with ASCII `GGUF`; optional `arch` in `gpt2 | llama`, `tokenizer` filename listed in `files:`, positive integer `context`, `tau` and `repick_tau` strictly between `0` and `1`, and `eval:` map with `dataset`/`exact`/`strict`)
+- Third-party local GGUF language model (`v1.0.6+`, default OFF) → `model` (`model.gguf` starting with ASCII `GGUF`; optional `arch` in `gpt2 | llama | qwen2 | qwen3 | qwen35` (Nova auto-picks the mode: Mode A char-aligned beam for gpt2-chinese / char + ASCII BPE llama vocabularies; Mode B whole-sentence rerank for general-BPE models such as Qwen2.5/Qwen3/Qwen3.5/MiniCPM/Llama-3.2), `tokenizer` filename listed in `files:`, positive integer `context`, `tau` and `repick_tau` strictly between `0` and `1`, and `eval:` map with `dataset`/`exact`/`strict`)
 - Dynamic key handling, candidate generation, filtering, or commit side-effects → `hook` (`hook.lua`)
 
 ### 3. Author `manifest.yaml`, `README.md`, and Payload in a Clean Directory
