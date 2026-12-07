@@ -1,9 +1,12 @@
+version: 1
 name: 晴空蓝
 appearance: light
 colors:
-  background: "#F8FAFC"
-  border: "#CBD5E1"
+  card: "#F8FAFC"
   text: "#0F172A"
-  comment: "#64748B"
-  highlight_background: "#2563EB"
-  highlight_text: "#FFFFFF"
+  dim: "#64748B"
+  focus: "#2563EB"
+  focus_text: "#FFFFFF"
+  alt_fill: "#EFF6FF"
+  alt_hover: "#DBEAFE"
+  blue: "#2563EB"

@@ -14,7 +14,7 @@ Always follow these 6 steps in order:
 ### 1. Inspect the Schema First
 Run `schema` to confirm supported plugin types, required manifest fields, reserved IDs, and banned Lua APIs:
 ```bash
-python3 /Users/chenyibin/Documents/prj/nova-ime/nova-macos/scripts/nova_plugin_cli.py schema
+python3 ../nova-macos/scripts/nova_plugin_cli.py schema
 ```
 
 ### 2. Pick the Narrowest Plugin Type
@@ -24,7 +24,7 @@ Prefer pure data plugins over `hook` whenever possible:
 - UI colors / appearance → `theme` (`theme.yaml`)
 - Keybinding / shortcut overrides → `keymap` (`keys.yaml`, supports `letter`, `syllable`, `focus`, `resize`, `toggle_ascii`, `toggle_punct`, `toggle_full_shape`, `page`, `select_char`)
 - Double-pinyin two-key table → `shuangpin` (`keys.tsv`)
-- Auxiliary shape-code table → `aux` (`aux.tsv`)
+- Auxiliary shape-code table → `aux` (`codes.tsv`; avoid Windows reserved device names like `aux.tsv`, `con.*`, `nul.*`, `prn.*`, `com1-9.*`, `lpt1-9.*`)
 - Pure shape-based input table → `table` (`table.tsv`)
 - Fuzzy pinyin / spelling algebra rules for quanpin → `algebra` (`rules.tsv`: `<kind>\t<from>\t<to>[\t<cost>]`, `kind` in `initial | final | syllable`)
 - Third-party local GGUF language model (`v1.0.6+`, default OFF) → `model` (`model.gguf` starting with ASCII `GGUF`; optional `arch` in `gpt2 | llama | qwen2 | qwen3 | qwen35`, `tokenizer` filename listed in `files:`, positive integer `context`, `tau` and `repick_tau` strictly between `0` and `1`, and `eval:` map with `dataset`/`exact`/`strict`)
@@ -52,14 +52,14 @@ python3 scripts/novaplugin.py check <plugin_dir> --quanpin scripts/nova_quanpin.
 ```
 For `hook` plugins, also run `bench` and ensure `avg_ms < 5.0` (target `< 0.05 ms` for per-keystroke hooks):
 ```bash
-python3 /Users/chenyibin/Documents/prj/nova-ime/nova-macos/scripts/nova_plugin_cli.py bench <plugin_dir>
+python3 ../nova-macos/scripts/nova_plugin_cli.py bench <plugin_dir>
 ```
 
 ### 5. Install Locally, Enable, and Roll Back Safely
 ```bash
-python3 /Users/chenyibin/Documents/prj/nova-ime/nova-macos/scripts/nova_plugin_cli.py install --enable <plugin_dir>
+python3 ../nova-macos/scripts/nova_plugin_cli.py install --enable <plugin_dir>
 # Roll back if needed:
-python3 /Users/chenyibin/Documents/prj/nova-ime/nova-macos/scripts/nova_plugin_cli.py rollback <id>
+python3 ../nova-macos/scripts/nova_plugin_cli.py rollback <id>
 ```
 
 ### 6. Package & Submit to the Nova Plugin Marketplace (`registry.json`)

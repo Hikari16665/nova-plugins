@@ -1,10 +1,11 @@
 id: game-banter
 type: hook
 name: 游戏快捷对线
-version: 1.0.0
+version: 1.0.1
 author: Nova
 license: MIT
 min_nova: 1.0.6
+capabilities: clear_composition
 description: 一键发送高情商对线回怼或团战信号，零违禁词防禁言，支持 F8 直发与 odx 编码选词
 settings:
   hotkey: {type: select, label: "一键直发热键", options: "f8:F8 键（默认）|f9:F9 键|f7:F7 键|none:仅编码触发（不占功能键）", default: "f8", hint: "在英雄联盟等游戏按回车打开聊天框后，按一下热键直接上屏一条不重复语录"}
@@ -12,5 +13,5 @@ settings:
   remember_fav: {type: bool, label: "记忆选过的语录并优先排列", default: true}
 files:
   README.md: 1d752b0ff84a658325284b7a69596135c517c6cf9edf8333a159080e35ca864e
-  hook.lua: 6d7ab89537f8fc8fdc91a16385fe68af3a4ae3c4ffc21bf1c233ceb971c4fa4a
+  hook.lua: 778c26bed5af229f09d3ba29a6b9e78e27101b814a2b66f5432daac2ee303bb5
   lines.tsv: c7a6f1b5cf28b1c27cb4a1786a10afb25ae110249e6c947651f53d471f786d8b

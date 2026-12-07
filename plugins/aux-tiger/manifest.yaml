@@ -10,4 +10,4 @@ homepage: https://github.com/amzxyz/rime-wanxiang
 source: rime-wanxiang v18.2.1 tiger-fuzhu（scripts/wanxiang/aux_tables.py aux）
 files:
   README.md: 69bb977edf1d207dd9e73a32b016c329b97c2b6d86419e506e5efac13a70340c
-  aux.tsv: 219025eafcd83176ccb9995ae57a72e9bfbc55012ccb13e39de758c6dca1f2f6
+  codes.tsv: 219025eafcd83176ccb9995ae57a72e9bfbc55012ccb13e39de758c6dca1f2f6

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-03T09:19:52Z",
+  "updated_at": "2026-12-07T12:32:46Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -46,8 +46,8 @@
       "homepage": "https://github.com/amzxyz/rime-wanxiang",
       "package": "dist/aux-hanxin.novaplugin",
       "download_url": "",
-      "sha256": "b6c8ba79a1aa0f746d20c460f11033198794a9c2b39f6a635c45c5b5c45bee79",
-      "size": 37111,
+      "sha256": "2124466ce1afdb863920bcd5d249961514a7be83669a1795e46602ac9a7480c6",
+      "size": 37117,
       "readme": "# 汉心码辅助码（`aux-hanxin`）\n\n汉心码形码辅助码表，用于全拼与双拼单字重码快速筛选。结构清晰的音形辅助码方案，上手门槛低，常用字覆盖率超过 99%。\n\n## 使用方法\n\n1. 在 Nova「插件」窗口安装并开启「汉心码」。\n2. 在 Nova 设置中选择「汉心码」作为当前辅助码方案（支持全拼与所有双拼方案）。\n3. 输入拼音或双拼后，对需要精准定字的音节追加 **大写辅助码字母**（`Shift + 字母`，1 至 2 键），候选树会自动将该位置的同音字筛出，无需翻页寻找生僻字。\n"
     },
     {
@@ -62,8 +62,8 @@
       "homepage": "https://github.com/amzxyz/rime-wanxiang",
       "package": "dist/aux-shouyou.novaplugin",
       "download_url": "",
-      "sha256": "853a05ce2eee7598dadb2dbc23f43ae04ac4809e20b1158c6507495a5a702f58",
-      "size": 84510,
+      "sha256": "70ec943e75c3265fbea7a63ac5b71e76f7bfdc7d627ebbb4ac0cc7f2a753af87",
+      "size": 84518,
       "readme": "# 首右辅助码（`aux-shouyou`）\n\n首右两分形码辅助码表，按首部与右部结构提供单字重码筛选。按汉字「首部 + 右部/末部」两分取码，部件记忆负担轻，适合日常拼音提速。\n\n## 使用方法\n\n1. 在 Nova「插件」窗口安装并开启「首右」。\n2. 在 Nova 设置中选择「首右」作为当前辅助码方案（支持全拼与所有双拼方案）。\n3. 输入拼音或双拼后，对需要精准定字的音节追加 **大写辅助码字母**（`Shift + 字母`，1 至 2 键），候选树会自动将该位置的同音字筛出，无需翻页寻找生僻字。\n"
     },
     {
@@ -78,8 +78,8 @@
       "homepage": "https://github.com/amzxyz/rime-wanxiang",
       "package": "dist/aux-shyplus.novaplugin",
       "download_url": "",
-      "sha256": "f24b59850f2480149287c743ff35b29ffca211627dd291a452ddda13b1c0bc79",
-      "size": 35586,
+      "sha256": "22003a1bc9d4ef54c467c0d3400039aceb4634aabacc9117715a10602b92e9e9",
+      "size": 35593,
       "readme": "# 首右+辅助码（`aux-shyplus`）\n\n首右+ 进阶形码辅助码表，优化部件离散度以降低重码率。在首右两分基础上进一步均衡键位分布，提升高频同音字组的一键筛出率。\n\n## 使用方法\n\n1. 在 Nova「插件」窗口安装并开启「首右+」。\n2. 在 Nova 设置中选择「首右+」作为当前辅助码方案（支持全拼与所有双拼方案）。\n3. 输入拼音或双拼后，对需要精准定字的音节追加 **大写辅助码字母**（`Shift + 字母`，1 至 2 键），候选树会自动将该位置的同音字筛出，无需翻页寻找生僻字。\n"
     },
     {
@@ -94,8 +94,8 @@
       "homepage": "https://github.com/amzxyz/rime-wanxiang",
       "package": "dist/aux-tiger.novaplugin",
       "download_url": "",
-      "sha256": "90d4e3620843195dbcca5acfe250c6230f4b60e22ae56d5d709dd1e594cf3fc7",
-      "size": 193638,
+      "sha256": "1ad8f7051bb58d2e472bc179c2d5754adbfc6db234bd227e6aefa39d3f07ebd5",
+      "size": 193645,
       "readme": "# 虎码辅助码（`aux-tiger`）\n\n虎码两分形码辅助码表，用于全拼与双拼单字重码精准筛选。源自虎码字根体系的双字母辅助码，拆分直观、重码离散度优秀。\n\n## 使用方法\n\n1. 在 Nova「插件」窗口安装并开启「虎码」。\n2. 在 Nova 设置中选择「虎码」作为当前辅助码方案（支持全拼与所有双拼方案）。\n3. 输入拼音或双拼后，对需要精准定字的音节追加 **大写辅助码字母**（`Shift + 字母`，1 至 2 键），候选树会自动将该位置的同音字筛出，无需翻页寻找生僻字。\n"
     },
     {
@@ -110,8 +110,8 @@
       "homepage": "https://github.com/amzxyz/rime-wanxiang",
       "package": "dist/aux-wubi.novaplugin",
       "download_url": "",
-      "sha256": "43eb7ae11fa6efe2fd44d935b7afcf7b72a42ffb9f0bb2b67b445f9b7cee3e41",
-      "size": 177739,
+      "sha256": "442a4ea48fd1f9762b22fdb6f0d6b0458af83c4a529feb92a0b069f6738b6017",
+      "size": 177744,
       "readme": "# 五笔辅助码（`aux-wubi`）\n\n五笔字根辅助码表，按首末字根提供全拼与双拼单字重码筛选。适合熟悉五笔字根的用户，按汉字首末字根快速定位同音单字。\n\n## 使用方法\n\n1. 在 Nova「插件」窗口安装并开启「五笔」。\n2. 在 Nova 设置中选择「五笔」作为当前辅助码方案（支持全拼与所有双拼方案）。\n3. 输入拼音或双拼后，对需要精准定字的音节追加 **大写辅助码字母**（`Shift + 字母`，1 至 2 键），候选树会自动将该位置的同音字筛出，无需翻页寻找生僻字。\n"
     },
     {
@@ -126,8 +126,8 @@
       "homepage": "https://github.com/amzxyz/rime-wanxiang",
       "package": "dist/aux-wx.novaplugin",
       "download_url": "",
-      "sha256": "8ae282e5fa866f01b467a6bccec9e53d5cdad74f9e80c0071f2ebb37ca04ffbb",
-      "size": 191859,
+      "sha256": "440ad4b48f2a9e73d1ad3bc290ecaf3fd0c8df35972c28ea07df8ede6ba66e35",
+      "size": 191865,
       "readme": "# 万象形码辅助码（`aux-wx`）\n\n万象形码辅助码表，覆盖常用与生僻汉字的双字母形码筛选。源自万象拼音体系的通用双字母形码表，大字集覆盖完整，兼顾常用字与生僻字筛选。\n\n## 使用方法\n\n1. 在 Nova「插件」窗口安装并开启「万象形码」。\n2. 在 Nova 设置中选择「万象形码」作为当前辅助码方案（支持全拼与所有双拼方案）。\n3. 输入拼音或双拼后，对需要精准定字的音节追加 **大写辅助码字母**（`Shift + 字母`，1 至 2 键），候选树会自动将该位置的同音字筛出，无需翻页寻找生僻字。\n"
     },
     {
@@ -198,7 +198,7 @@
       "id": "game-banter",
       "type": "hook",
       "name": "游戏快捷对线",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_nova_version": "1.0.6",
       "author": "Nova",
       "license": "MIT",
@@ -206,8 +206,8 @@
       "homepage": "https://github.com/nova-ime/nova-plugins",
       "package": "dist/game-banter.novaplugin",
       "download_url": "",
-      "sha256": "806b82033ebe35ee5d24d6b09ba337e2c3a7a773919cfd347fa39b3fd8d8e3f3",
-      "size": 4600,
+      "sha256": "1e16caa7ac0ee6a9c06cc1f9a414773bda9d785dd0e384a19c3719159ac286ee",
+      "size": 4627,
       "readme": "# 游戏快捷对线（`game-banter`）\n\n面向英雄联盟等多人竞技游戏与日常开黑的快捷发言插件。所有内置语录均经过筛选，**不含违禁脏字**，既能高情商对线回怼、也能一键发送团战战术信号，避免被游戏系统屏蔽或禁言。\n\n## 开启方式\n\n本插件默认**关闭**。打开 Nova「插件…」窗口，勾选开启「游戏快捷对线」即可立即生效，无需重新部署。\n\n## 使用方法\n\n1. **热键一键直发（推荐）**\n   - 在游戏中按 `Enter` 打开聊天框，按一下 **`F8`**（可在插件设置改为 `F9`、`F7` 或关闭功能键），即可直接将一条不重复的语录输入聊天框，再按 `Enter` 发送。\n2. **编码触发列表选词**\n   - 输入 `odx`（对线）：按当前所选默认风格随机列出 6 条候选语录，按 `1..6` 选择上屏。\n   - 输入 `omr`：强制列出「高情商阴阳」语录。\n   - 输入 `otz`：强制列出「团战战术信号」语录。\n   - 输入 `okk`：强制列出「夸夸队友心态局」语录。\n\n## 插件设置\n\n在插件管理器的「插件设置」区域可直接调整：\n- **一键直发热键**：`F8` / `F9` / `F7` / 仅编码触发\n- **默认语录风格**：高情商阴阳 / 团战战术信号 / 夸夸队友心态局\n- **记忆选过的语录并优先排列**：开启后会利用 `nova.storage` 记录常用条目并在编码触发时置顶\n"
     },
     {
@@ -342,7 +342,7 @@
       "id": "sp-tail-initial",
       "type": "hook",
       "name": "末尾声母简拼",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_nova_version": "1.0.6",
       "author": "Nova",
       "license": "MIT",
@@ -350,8 +350,8 @@
       "homepage": "https://github.com/nova-ime/nova-plugins",
       "package": "dist/sp-tail-initial.novaplugin",
       "download_url": "",
-      "sha256": "08a49351efec6e3d479c882e066fc92f37a18bdd16a88fa3013d613bd3a78a68",
-      "size": 2844,
+      "sha256": "ac57eb8ec6f0a65e3cd2a66b42ae6b24951a48f12a6c9fef6913c15671173db8",
+      "size": 2850,
       "readme": "# 末尾声母简拼（`sp-tail-initial`）\n\n在双拼输入中，针对单独一个声母或整句末尾多打的单个声母（奇数长度 `>= 3`），直接提供常用句末助词与高频单字补全，少打一键韵母即可上屏整句。\n\n## 常见补全示例\n\n- `l` → `了`、`啦`（如打完「我们」双拼后补按 `l`，备选直接给出「我们了」）\n- `d` → `的`、`地`、`得`\n- `m` → `吗`、`嘛`、`么`\n- `n` → `呢`、`呐`\n- `b` → `吧`、`呗`\n- 其余声母自动按当前双拼方案查询词库高频单字与末词组合兜底，并与「备选停顿显示」（`idle-reveal`）联动。\n"
     },
     {

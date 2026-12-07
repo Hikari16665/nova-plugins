@@ -80,7 +80,7 @@ return {
                     merged[#merged + 1] = c
                 end
             end
-            if ctx.set_property then ctx:set_property("nova_tree", "") end
+            nova.tree.clear(ctx)
             return merged
         end
 

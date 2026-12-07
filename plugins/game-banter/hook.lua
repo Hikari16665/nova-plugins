@@ -93,8 +93,8 @@ return {
         local mode = nova.get_setting("mode", "witty")
         local text = pick_random(mode)
         if not text then return nil end
-        if ctx and ctx.input and ctx.input ~= "" and ctx.clear then
-            ctx:clear()
+        if ctx and ctx.input and ctx.input ~= "" then
+            nova.clear_composition(ctx)
         end
         if nova.commit_text(text) then
             if nova.get_setting("remember_fav", true) then

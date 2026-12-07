@@ -1,6 +1,6 @@
 # 深入浅出 Nova 插件开发指南
 
-本文面向插件作者与 AI Agent，介绍 Nova 星语输入法（`v1.0.6+`）的插件设计哲学、10 种插件类型的选型与最小示例、`hook.lua` 沙盒模型，以及本地开发与打包闭环。
+本文面向插件作者与 AI Agent，介绍 Nova 星语输入法（`v1.0.6+`）的插件设计哲学、11 种插件类型的选型与最小示例、`hook.lua` 沙盒模型，以及本地开发与打包闭环。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Nova 的插件系统遵循三条核心原则：
 
-1. **数据优先（Data-First）**：除 `hook` 外的 9 种插件都是**纯数据**（TSV 码表、YAML 配置或 GGUF 模型权重）。非 `hook` 插件目录中禁止出现 `.lua`、`.py`、`.sh` 或任何可执行文件，导入时直接拒绝；`.gguf` 与 `.json` 文件仅允许出现在 `model` 插件中。
-2. **受限沙盒（Sandboxed Hooks）**：需要动态逻辑时才使用 `hook` 插件。`hook.lua` 运行在 `nova_hooks.lua` 提供的严格沙盒中，无 OS / IO 访问权限，且每次调用受 **50,000 条指令上限**保护。
+1. **数据优先（Data-First）**：除 `hook` 外的 10 种插件都是**纯数据**（TSV 码表、YAML 配置或 GGUF 模型权重）。非 `hook` 插件目录中禁止出现 `.lua`、`.py`、`.sh` 或任何可执行文件，导入时直接拒绝；`.gguf` 与 `.json` 文件仅允许出现在 `model` 插件中。
+2. **受限沙盒（Sandboxed Hooks）**：需要动态逻辑时才使用 `hook` 插件。`hook.lua` 运行在 `nova_hooks.lua` 提供的严格沙盒中，无 OS / IO 访问权限，传入只读 `ctx` 与 `Candidate` 代理，且每次调用受 **50,000 条累计指令上限**、**256 次宿主调用上限**与 **64 次词典查询上限**保护。
 3. **热加载与零重部署（`nova_plugins_gen` Hot Reload, Zero Redeploy）**：导入、删除或开关插件时，Nova 会递增会话属性 `nova_plugins_gen`。Lua 引擎检测到代次变化后自动重载，无需重启系统或重新部署方案。
 
 此外，插件目录采用跨平台统一格式（macOS 与 Windows 通用），并通过 `manifest.yaml` 中的 `files:` SHA-256 摘要校验确保文件完整性。
@@ -23,15 +23,16 @@ Nova 的插件系统遵循三条核心原则：
 | 插件类型 | 心智模型 | 必须文件 | 适用场景 |
 |---|---|---|---|
 | `phrase` | 编码 → 固定短语 | `phrases.tsv` | 邮箱、签名、常用代码块、快捷模板 |
-| `dict` | 词 + 拼音 → 词库条目 | `words.tsv` | 专业术语、人名地名、网络流行词 |
-| `theme` | 外观与配色声明 | `theme.yaml` | 浅色/深色主题、候选窗配色定制 |
-| `keymap` | 快捷键覆盖 | `keys.yaml` | 选重键、翻页键、辅助修饰键行为 |
+| `dict` | 词 + 拼音 / 英文单词 → 词库条目 | `words.tsv` | 中/英文专业术语、人名地名、网络流行词（支持 `lang: zh \| en`） |
+| `theme` | 外观与配色声明 | `theme.yaml` | 浅色/深色主题、候选窗配色与圆角字号定制 |
+| `keymap` | 快捷键覆盖 | `keys.yaml` | 选重键、翻页键、词块操控与状态切换键绑定 |
 | `shuangpin` | 两键 → 音节映射表 | `keys.tsv` | 自定义双拼方案（如自然码、智能ABC、国标等风格） |
-| `aux` | 单字 → 双字母辅助码 | `aux.tsv` | 形码辅助筛字（全拼与双拼均可使用） |
+| `aux` | 单字 → 双字母辅助码 | `codes.tsv` | 形码辅助筛字（全拼与双拼均可使用） |
 | `table` | 编码 → 字词（形码） | `table.tsv` | 五笔、仓颉等纯形码输入方案 |
-| `algebra` | 全拼模糊音/拼写等价规则 | `rules.tsv` | 自定义声母、韵母、整音节模糊音映射 |
-| `model` | 第三方本地语言模型 | `model.gguf` | 自定义 GPT-2 / Llama 架构 GGUF 整句模型 |
-| `hook` | 沙盒化 Lua 回调 | `hook.lua` | 动态计算、实时时间/UUID、候选词改写、上屏联动 |
+| `algebra` | 全拼与双拼模糊音/拼写等价规则 | `rules.tsv` | 自定义声母、韵母、整音节模糊音映射（支持 `mode: append \| replace`） |
+| `punct` | 符号与标点分类表 | `symbols.yaml` | 自定义 `/<小写分类>`（不可 `o`/`u` 开头）符号表扩展 |
+| `model` | 第三方本地语言模型 | `model.gguf` | 自定义 GPT-2 / Llama / Qwen 架构 GGUF 整句模型 |
+| `hook` | 沙盒化 Lua 回调 | `hook.lua` | 动态计算、只读 `ctx`/`Candidate` 代理、显式 `capabilities`、候选增补、上屏联动 |
 
 ---
 
@@ -45,7 +46,18 @@ Nova 的插件系统遵循三条核心原则：
 > - `#` 开头或空格后的 `#` 为注释
 
 **必填字段**：`id`、`type`、`name`、`version`、`author`、`license`、`files`。  
-**常用可选字段**：`description`、`homepage`、`source`、`min_nova`（例如 `1.0.6`）。  
+**通用可选字段**：`description`、`homepage`、`source`、`min_nova`（例如 `1.0.6`）、`api_version`（`1` 或 `2`）、`settings`。  
+**顶层字段白名单**：三端校验器按插件 `type` 严格校验顶层字段白名单，未知字段直接报错拒绝导入：
+- `shuangpin`：`semicolon`、`keymap`、`unreachable`
+- `aux`：`label`
+- `table`：`max_code_len`、`alphabet`、`delimiter`
+- `dict`：`lang`（`zh` 或 `en`，默认 `zh`）
+- `theme`：`appearance`
+- `keymap`：`bindings`
+- `hook`：`priority`（`-1000..1000` 整数，默认 `0`）、`hook_point`、`capabilities`（`clear_composition`、`override_empty_tree`）
+- `algebra`：`mode`（`append` 或 `replace`，默认 `append`）
+- `model`：`arch`、`role`、`tokenizer`、`context`、`tau`、`repick_tau`、`reranker_weight`、`eval`、`charmap`、`rare`
+- `phrase`、`punct`：无额外顶层字段。  
 **约束**：`id` 须满足 `^[a-z0-9_-]{1,64}$`，且 `quanpin` 为 Nova 保留字，不可用作插件 `id`。
 
 ### 编写 `description` 与 `README.md`（作者与 AI Agent 最佳实践）
@@ -58,7 +70,7 @@ Nova 的插件系统遵循三条核心原则：
 
 ---
 
-## 四、10 种插件类型详解与最小示例
+## 四、11 种插件类型详解与最小示例
 
 ### 1. `phrase`（快捷短语）
 
@@ -86,8 +98,11 @@ hello@example.com	myemail
 
 ### 2. `dict`（自定义词库）
 
-- **心智模型**：向拼音词库补充词条，字数必须与空格分隔的音节数一致。
-- **必须文件**：`words.tsv`（UTF-8，每行 `<词>\t<空格分隔小写拼音>[\t<非负整数权重>]`）。
+- **心智模型**：向中文拼音词库或英文词库补充词条。
+- **可选 manifest 字段**：`lang`（`zh` 或 `en`，默认 `zh`）。
+- **必须文件**：`words.tsv`（UTF-8，空行与 `#` 开头注释行忽略，至少 1 条有效词条）：
+  - `lang: zh`（默认）：每行 `<词>\t<空格分隔小写拼音>[\t<非负整数权重>]`，字数必须与音节数一致。
+  - `lang: en`：每行 `<英文单词>[\t<非负整数权重>]`，单词匹配 `^[A-Za-z][A-Za-z0-9'.-]{0,63}$`。
 
 ```yaml
 # manifest.yaml
@@ -97,22 +112,24 @@ name: 示例词库
 version: 1.0.0
 author: Nova Community
 license: MIT
-min_nova: 1.0.5.5
+min_nova: 1.0.6
+lang: zh
 files:
   words.tsv: <sha256>
 ```
 
 ```tsv
-# words.tsv
+# words.tsv (lang: zh)
 星语输入法	xing yu shu ru fa	1000
 热重载	re chong zai	800
 ```
 
 ### 3. `theme`（外观主题）
 
-- **心智模型**：声明候选窗外观与配色，必须包含 `name:` 字段。
-- **必须文件**：`theme.yaml`（非空 UTF-8 YAML，且含 `name:`）。
-- **可选 manifest 字段**：`appearance`、`colors`。
+- **心智模型**：声明候选窗外观、字体、圆角与配色，必须包含 `name:` 字段。
+- **必须文件**：`theme.yaml`（非空 UTF-8 YAML，且含 `name:`；禁止使用 Tab 缩进与未知字段）。
+  - 允许的顶层字段：`version`、`name`（必填）、`author`、`appearance`（`light` 或 `dark`）、`font`（`face`、`mono`、`size`）、`shape`（`card_radius`、`chip_radius`、`edge`、`chip_padding`、`column_gap`、`row_height`、`chip_height`）、`colors`（`blue`、`purple`、`orange`、`green`、`chip_text`、`focus`、`focus_text`、`alt_fill`、`alt_hover`、`card`、`text`、`dim`、`share`、`branch`）。
+- **可选 manifest 字段**：`appearance`（`light` 或 `dark`）。
 
 ```yaml
 # manifest.yaml
@@ -122,30 +139,42 @@ name: 示例主题
 version: 1.0.0
 author: Nova Community
 license: MIT
-min_nova: 1.0.5.5
+min_nova: 1.0.6
+appearance: light
 files:
   theme.yaml: <sha256>
 ```
 
 ```yaml
 # theme.yaml
+version: 1
 name: 晴空蓝
+author: Nova Community
 appearance: light
 colors:
-  background: "#F8FAFC"
+  card: "#F8FAFC"
   text: "#0F172A"
-  highlight: "#2563EB"
+  focus: "#2563EB"
+  focus_text: "#FFFFFF"
 ```
 
 ### 4. `keymap`（键位映射）
 
 - **心智模型**：声明快捷键或修饰键映射，用于定制交互按键。
-- **必须文件**：`keys.yaml`（非空 UTF-8 YAML）。
+- **必须文件**：`keys.yaml`（非空 UTF-8 YAML，**禁止使用 Tab 缩进**）。
 - **可选 manifest 字段**：`bindings`。
-- **支持的 `bindings` 动作**（格式 `<按键>: <动作>[:<方向>]`）：
+- **支持的 15 种 `bindings` 动作**（格式 `<按键>: <动作>[:<方向>]`）：
   - `letter`（`±1`，逐字母移动光标）、`syllable`（`±1`，按音节移动光标）、`focus`（`±1`，切换焦点词块）、`resize`（`±1`，伸缩焦点词块）
   - `toggle_ascii`（中/英文切换）、`toggle_punct`（中/英文标点切换）、`toggle_full_shape`（全/半角切换）
   - `page`（`-1` 上一页 / `1` 下一页）、`select_char`（以词定字：`-1` 首字 / `1` 末字）
+  - `commit`（上屏当前首选）、`select_num`（`1..9`，按序号选备选）、`delete_word`（删词/遗忘用户偏好）
+  - `home`（光标移到句首）、`end`（光标移到句尾）、`cycle_alt`（`±1`，在焦点块备选中上下循环）
+- **按键安全规则**：
+  - 所有可打印按键（字母、数字、标点符号）以及 `space`、`enter`、`backspace`、`tab`、`escape` **必须**搭配 `ctrl` 或 `alt` 修饰键；
+  - **拒绝**仅带 `shift` 的修饰组合（如 `shift+space`、`shift+a`）；
+  - 功能键 `f1`–`f12` 允许不带修饰键裸绑；
+  - 插件绑定默认仅在**输入中（composing）**生效；`toggle_ascii`、`toggle_punct`、`toggle_full_shape` 在**空闲态**仅允许功能键（`f1`–`f12`）或双修饰键组合（`ctrl+alt`、`ctrl+shift`、`alt+shift`）触发，单修饰键组合空闲时不生效，避免抢占系统快捷键；
+  - `keys.yaml` 中禁止使用 Tab 缩进。
 
 ```yaml
 # manifest.yaml
@@ -155,7 +184,7 @@ name: 示例键位映射
 version: 1.0.0
 author: Nova Community
 license: MIT
-min_nova: 1.0.5.5
+min_nova: 1.0.6
 files:
   keys.yaml: <sha256>
 ```
@@ -164,13 +193,14 @@ files:
 # keys.yaml
 focus: alt
 bindings:
-  ctrl+space: toggle_ascii
-  ctrl+.: toggle_punct
-  shift+space: toggle_full_shape
-  minus: page:-1
-  equal: page:1
-  bracketleft: select_char:-1
-  bracketright: select_char:1
+  f2: toggle_ascii
+  ctrl+shift+.: toggle_punct
+  ctrl+shift+space: toggle_full_shape
+  alt+minus: page:-1
+  alt+equal: page:1
+  ctrl+bracketleft: select_char:-1
+  ctrl+bracketright: select_char:1
+  f8: commit
 ```
 
 ### 5. `shuangpin`（双拼方案）
@@ -203,7 +233,7 @@ uk	shuai
 ### 6. `aux`（辅助码表）
 
 - **心智模型**：为每个汉字提供 1–2 位小写字母辅助码（Nova 中形码筛字为两个小写字母），用于重码筛选。
-- **必须文件**：`aux.tsv`（每行 `<单字>\t<双字母辅助码>[,<双字母辅助码>…]`）。导入校验要求覆盖常用词库 99% 以上出现次数。
+- **必须文件**：`codes.tsv`（每行 `<单字>\t<双字母辅助码>[,<双字母辅助码>…]`；避开 Windows 保留设备名 `AUX`）。导入校验要求覆盖常用词库 99% 以上出现次数。
 
 ```yaml
 # manifest.yaml
@@ -215,11 +245,11 @@ author: Nova Community
 license: MIT
 min_nova: 1.0.5.5
 files:
-  aux.tsv: <sha256>
+  codes.tsv: <sha256>
 ```
 
 ```tsv
-# aux.tsv（节选）
+# codes.tsv（节选）
 你	re
 好	nz,nv
 ```
@@ -252,9 +282,10 @@ a	工
 aa	式
 ```
 
-### 8. `algebra`（全拼拼写/模糊音规则）
+### 8. `algebra`（全拼与双拼拼写/模糊音规则）
 
-- **心智模型**：为全拼（`quanpin`）提供自定义模糊音或拼写等价规则，与内置模糊音开关协同生效。
+- **心智模型**：为全拼（`quanpin`）及全部双拼方案（内置与第三方双拼插件）提供自定义模糊音或拼写等价规则，与内置规则协同生效。
+- **可选 manifest 字段**：`mode`（`append` 追加，默认；或 `replace` 覆盖之前加载的规则）。
 - **必须文件**：`rules.tsv`（UTF-8，空行与 `#` 注释忽略，至少 1 条规则；每行 `<kind>\t<from>\t<to>[\t<cost>]`）。
   - `<kind>`：`initial`（声母）、`final`（韵母）或 `syllable`（整音节）。
   - `<from>`、`<to>`：小写 ASCII 拼音（`[a-z]+`），双向生效。
@@ -265,11 +296,12 @@ aa	式
 id: demo-algebra
 type: algebra
 name: 南方常见模糊音
-description: 为全拼添加 z/zh、c/ch、s/sh 与 n/l 双向模糊音
+description: 为全拼与双拼添加 z/zh、c/ch、s/sh 与 n/l 双向模糊音
 version: 1.0.0
 author: Nova Community
 license: MIT
-min_nova: 1.0.5.5
+min_nova: 1.0.6
+mode: append
 files:
   README.md: <sha256>
   rules.tsv: <sha256>
@@ -283,7 +315,33 @@ initial	s	sh	1
 initial	n	l	1.2
 ```
 
-### 9. `model`（第三方语言模型，`1.0.6+`）
+### 9. `punct`（符号与标点分类表）
+
+- **心智模型**：扩展符号分类表，输入 `o<分类>` 即可候选对应符号列表，支持热加载免重启。
+- **必须文件**：`symbols.yaml`（UTF-8 YAML，至少 1 条有效映射）。
+  - 顶层键名必须为 `/<小写字母>`（匹配 `^/[a-z]{1,16}$`），且**不能以 `o` 或 `u` 开头**（禁止 `/o...`、`/u...`，避免与 Nova 保留引导前缀冲突）。
+
+```yaml
+# manifest.yaml
+id: demo-punct
+type: punct
+name: 示例符号表
+description: 扩展常用数学与箭头符号分类
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.6
+files:
+  symbols.yaml: <sha256>
+```
+
+```yaml
+# symbols.yaml
+'/jt': ["→", "←", "↑", "↓", "↔"]
+'/fh': ["§", "※", "★", "☆"]
+```
+
+### 10. `model`（第三方语言模型，`1.0.6+`）
 
 - **心智模型**：打包第三方 GGUF 本地语言模型，供 Nova 在本地整句推理时切换使用。模型插件默认**关闭**，需用户在插件管理器确认后手动开启。
 - **必须文件**：`model.gguf`（非空，文件头前 4 字节必须为 ASCII `GGUF`）。
@@ -323,11 +381,16 @@ files:
   tokenizer.json: <sha256>
 ```
 
-### 10. `hook`（Lua 钩子，Plugin API v2）
+### 11. `hook`（Lua 钩子，Plugin API v2）
 
 - **心智模型**：当静态码表无法满足需求（如动态生成文本、双拼纠错/简拼扩展、一键快捷键上屏、上屏记忆、停顿自动刷新候选）时，通过 `hook.lua` 接入沙盒化回调。
 - **必须文件**：`hook.lua`（UTF-8 Lua 文件，返回一个包含可选回调的表）。
-- **可选 manifest 字段**：`hook_point`、`priority`、`settings`（声明式插件设置 UI，见下节）。
+- **可选 manifest 字段**：
+  - `api_version`：`1` 或 `2`（默认 `2`）。
+  - `priority`：`-1000` 到 `1000` 之间的整数（默认 `0`，数值越大越先执行）。
+  - `hook_point`：限定挂载回调名（列表或逗号分隔字符串，支持 `key`/`translate`/`filter`/`commit`/`idle` 或 `on_*`）。
+  - `capabilities`：显式能力声明，仅允许 `clear_composition`（允许调用 `nova.clear_composition(ctx)`）与 `override_empty_tree`（允许在 `nova_tree` 为空时改写 `cands[1]`）。
+  - `settings`：声明式插件设置 UI（见下节）。
 
 ---
 
@@ -377,15 +440,16 @@ settings:
   - `nova.commit_text(text)`：在 `on_key` / `on_idle` 中直接上屏文本。
   - `nova.request_idle(ctx, delay_ms)` / `nova.is_idle(ctx)`：注册停顿刷新计时（`50–10000 ms`）并判断是否已进入停顿态。
   - `nova.set_alt_gate({ auto_show = bool, idle_ms = number })` / `nova.alt_gate_allow(ctx)`：全局扩展备选停顿门控。门控插件（如 `plugins/idle-reveal`）在加载时调用 `nova.set_alt_gate(...)` 注册用户设定的自动显示开关与停顿毫秒数；各原子增强插件（如 `abbrev-memory`、`sp-jianpin`、`sp-typo-adjacent`、`sp-typo-swap`、`sp-tail-initial`）只需在 `on_filter` 入口检查 `if not nova.alt_gate_allow(ctx) then return cands end` 并声明 `on_idle = function() end`，即可零耦合共享统一的停顿刷新与聚焦放行策略（当未安装门控插件或当前存在焦点词块时，`nova.alt_gate_allow(ctx)` 自动放行返回 `true`）。
-  - `nova.now_ms()`、`nova.random(m, n)`：安全计时与随机数。
+  - `nova.now_ms()`：单调毫秒，只能用于计算间隔，不可持久化（宿主机提供单调时钟，CLI 回退环境自首次调用起相对计数，严禁当作墙钟时间戳写入 `nova.storage`）。
+  - `nova.random(m, n)`：安全随机数。
 
 完整实战范例可参考仓库 `plugins/` 目录下的官方插件：`game-banter`（游戏快捷对线）、`idle-reveal`（备选停顿显示）、`last-word-alts`（末词常显备选）、`abbrev-memory`（英文缩写与选词记忆）及 `sp-*` 系列双拼原子增强插件。
 
 ### 4. 禁用全局符号与熔断机制
 
 - **静态扫描拒绝**：导入与校验时若在注释与字符串之外检测到 `os.`、`io.`、`package.`、`debug.`、`require(`、`dofile(`、`loadfile(`，直接拒绝导入。
-- **运行时隔离**：`_G` 以及上述危险全局符号在沙盒中均为 `nil`，仅保留安全标准库子集（如 `string`、`table`、`math`、`utf8`、`pairs`、`ipairs`、`tostring`、`tonumber`、`pcall` 等）。
-- **50,000 指令熔断器**：每次回调执行均受 50,000 条 Lua 指令上限保护。死循环、超时或抛出未捕获错误会立即触发熔断并禁用该钩子，避免卡死输入法。
+- **运行时隔离与只读代理**：`_G` 以及上述危险全局符号在沙盒中均为 `nil`，仅保留安全标准库子集（如 `string`、`table`、`math`、`utf8`、`pairs`、`ipairs`、`tostring`、`tonumber`、`pcall` 等）。传入回调的 `ctx` 与 `Candidate` 均为只读代理（直接写入属性会抛错），清空输入须声明 `capabilities: clear_composition` 并通过 `nova.clear_composition(ctx)` 执行。
+- **累计指令与宿主调用配额熔断器**：每次回调执行均受 **50,000 条累计 Lua 指令上限**、**256 次宿主调用上限**（`MAX_HOST_CALLS_PER_CALL`）与 **64 次词典查询上限**保护。死循环、超配额或抛出未捕获错误会立即触发熔断并在本代内禁用该钩子，避免卡死输入法。沙盒内 `string.rep` / `:rep()` 单次输出上限为 **65,536 字节**（64 KiB）；该限制仅作用于 `string.rep` 调用本身，并非 Lua 分配器级全局内存上限。
 - **性能原则**：对不匹配的输入务必在函数入口第一时间 `return nil`（fast-path），耗时扩展优先结合 `nova.request_idle` 在停顿时计算，确保打字单次调用远低于 `5 ms` 预算。
 
 ---
