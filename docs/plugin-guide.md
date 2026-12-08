@@ -163,12 +163,14 @@ colors:
 - **心智模型**：声明快捷键或修饰键映射，用于定制交互按键。
 - **必须文件**：`keys.yaml`（非空 UTF-8 YAML，**禁止使用 Tab 缩进**）。
 - **可选 manifest 字段**：`bindings`。
-- **支持的 15 种 `bindings` 动作**（格式 `<按键>: <动作>[:<方向>]`）：
+- **支持的 21 种 `bindings` 动作**（格式 `<按键>: <动作>[:<方向>]`）：
   - `letter`（`±1`，逐字母移动光标）、`syllable`（`±1`，按音节移动光标）、`focus`（`±1`，切换焦点词块）、`resize`（`±1`，伸缩焦点词块）
   - `toggle_ascii`（中/英文切换）、`toggle_punct`（中/英文标点切换）、`toggle_full_shape`（全/半角切换）
   - `page`（`-1` 上一页 / `1` 下一页）、`select_char`（以词定字：`-1` 首字 / `1` 末字）
   - `commit`（上屏当前首选）、`select_num`（`1..9`，按序号选备选）、`delete_word`（删词/遗忘用户偏好）
   - `home`（光标移到句首）、`end`（光标移到句尾）、`cycle_alt`（`±1`，在焦点块备选中上下循环）
+  - `backspace` / `delete_char`（删光标前 / 后一个字母）、`cancel`（清空输入）、`kill_line`（删掉光标到末尾的字母）
+  - `transpose`（交换光标两侧的字母，光标在末尾时交换最后两个）、`kill_block`（`-1` / `1`，删光标前 / 后那个词块的字母）
 - **按键安全规则**：
   - 所有可打印按键（字母、数字、标点符号）以及 `space`、`enter`、`backspace`、`tab`、`escape` **必须**搭配 `ctrl` 或 `alt` 修饰键；
   - **拒绝**仅带 `shift` 的修饰组合（如 `shift+space`、`shift+a`）；

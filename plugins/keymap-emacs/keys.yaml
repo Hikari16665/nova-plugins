@@ -1,0 +1,17 @@
+# 只在输入中生效；没在打字时这些键原样交给应用。
+bindings:
+  ctrl+b: letter:-1
+  ctrl+f: letter:1
+  ctrl+a: home
+  ctrl+e: end
+  ctrl+p: cycle_alt:-1
+  ctrl+n: cycle_alt:1
+  ctrl+h: backspace
+  ctrl+d: delete_char
+  ctrl+k: kill_line
+  ctrl+t: transpose
+  ctrl+g: cancel
+  alt+f: focus:1
+  alt+b: focus:-1
+  alt+d: kill_block:1
+  alt+backspace: kill_block:-1

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07T12:32:46Z",
+  "updated_at": "2026-12-08T03:01:39Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -241,6 +241,22 @@
       "sha256": "7903044095eaf53076972f6a3d7912fa552391aed18729b2c9bcbadedeed87ff",
       "size": 1848,
       "readme": "# 备选停顿显示（`idle-reveal`）\n\n通过 Plugin API v2 的全局扩展备选门控（`nova.set_alt_gate`），统一管理「英文缩写与选词记忆」「双拼简拼解码」「双拼邻键纠错」「双拼顺序纠错」「末尾声母简拼」等增强插件的显示时机。\n\n## 为什么需要它？\n\n连续盲打整句时，如果每次击键都实时重算并弹出大量简拼与纠错备选，候选面板容易频繁跳动。启用本插件后：\n- **高速打字时**：面板只保留清爽的主整句与常规候选（包括「末词常显备选」）。\n- **停下思考或发现打错停顿时**：到达设定秒数后自动无感刷新并展示简拼、纠错与缩写备选。\n- **主动聚焦词块时**：无论是否到达停顿时间，只要点击词块或按 `Tab` 聚焦，扩展备选都会立即提供。\n\n## 插件设置\n\n- **自动显示新增备选**（默认开启）：关闭后仅在点击词块或按 `Tab` 聚焦选词时才计算扩展备选。\n- **停顿时间**（`0`–`5` 秒，步进 `0.5` 秒，默认 `2` 秒）：设为 `0` 秒即每次击键立即显示。\n"
+    },
+    {
+      "id": "keymap-emacs",
+      "type": "keymap",
+      "name": "Emacs 编辑键位",
+      "version": "1.0.0",
+      "min_nova_version": "",
+      "author": "Nova",
+      "license": "GPL-3.0",
+      "description": "Emacs 风格编辑键位：Ctrl+B/F/A/E 移光标，Ctrl+H/D/K/T/G 删改字母，Alt+F/B 跳词块，Alt+D/Alt+退格删词块",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/keymap-emacs.novaplugin",
+      "download_url": "",
+      "sha256": "0ba5db37cfddae7a21073ae61a6f9f257b36857fd8d9576c161700db512150ea",
+      "size": 1827,
+      "readme": "# Emacs 编辑键位（`keymap-emacs`）\n\n手不离主键盘区完成光标移动、删改字母和词块跳转，适合习惯 Emacs 或 macOS 文本框键位的用户。所有键只在输入中生效，没在打字时原样交给应用。\n\n## Ctrl：按字母操作\n\n| 快捷键 | 动作 | 说明 |\n|---|---|---|\n| `Ctrl + B` / `Ctrl + F` | `letter:-1` / `letter:1` | 光标左移 / 右移一个字母 |\n| `Ctrl + A` / `Ctrl + E` | `home` / `end` | 光标到输入开头 / 末尾 |\n| `Ctrl + P` / `Ctrl + N` | `cycle_alt:-1` / `cycle_alt:1` | 焦点词块换成上一个 / 下一个备选 |\n| `Ctrl + H` / `Ctrl + D` | `backspace` / `delete_char` | 删光标前 / 后一个字母 |\n| `Ctrl + K` | `kill_line` | 删掉光标到末尾的字母 |\n| `Ctrl + T` | `transpose` | 交换光标两侧的字母，专治两个键打反；光标在末尾时交换最后两个 |\n| `Ctrl + G` | `cancel` | 清空输入 |\n\n## Alt（macOS 为 Option）：按词块操作\n\n| 快捷键 | 动作 | 说明 |\n|---|---|---|\n| `Alt + F` / `Alt + B` | `focus:1` / `focus:-1` | 跳到下一个 / 上一个词块 |\n| `Alt + D` | `kill_block:1` | 删掉光标后那个词块的字母 |\n| `Alt + Backspace` | `kill_block:-1` | 删掉光标前那个词块的字母 |\n\n## 说明\n\n- 形码方案（五笔等）没有拼音光标和词块，`Ctrl + K`、`Ctrl + T`、`Alt + D`、`Alt + Backspace` 在形码下不做事。\n- Windows 上部分应用会把 `Alt + 字母` 当成菜单快捷键；在这类应用里如果 Alt 组不生效，可以用默认的 `Tab` / `Shift + Tab` 跳词块。\n\n## 启用方式\n\n在 Nova「插件」窗口安装并开启「Emacs 编辑键位」即可热加载生效；关闭或卸载后恢复默认键位。\n"
     },
     {
       "id": "keymap-vim",
