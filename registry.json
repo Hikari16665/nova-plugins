@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T12:19:08Z",
+  "updated_at": "2026-12-09T04:45:54Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -305,6 +305,22 @@
       "sha256": "440fe9055af4313fe7153a04a87d48f9a188f9ccb53ba717c79f9c83ddcb0c56",
       "size": 2072,
       "readme": "# 末词常显备选（`last-word-alts`）\n\n在全拼与双拼整句输入中，只要当前未用 `Tab` 或方向键聚焦其他词块，始终在句子**最后一个词块**下方即时展开同音备选词并标上数字编号，按数字键即可直接替换末词，省去先按 `Tab` 的步骤。\n\n## 行为说明\n\n- **即时生效，不等待停顿**：属于常规同音选重体验，不受「备选停顿显示」（`idle-reveal`）延迟影响，边打边显。\n- **智能让位**：当存在焦点词块、辅助码筛字块或拼写错键块时自动让出数字键，不干扰精确改错。\n- **与其他增强插件兼容**：默认填充最多 5 个常规同音词，为停顿后追加的简拼、纠错或缩写备选预留编号空间。\n"
+    },
+    {
+      "id": "pending-punctuation",
+      "type": "keymap",
+      "name": "标点暂存",
+      "version": "1.0.0",
+      "min_nova_version": "",
+      "author": "Nova Linux contributors",
+      "license": "GPL-3.0",
+      "description": "标点留在预编辑，作为分句边界。按空格整句上屏。",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/pending-punctuation.novaplugin",
+      "download_url": "",
+      "sha256": "1f89894e83c51f226451a24c17dd3a61c79af3fae15cb5b03d46b6d55b6be0e9",
+      "size": 893,
+      "readme": "# 标点暂存\n\n需要包含标点暂存运行时的 Nova 构建。在 Nova 设置的「插件」页启用。输入 `nihao,nihao!` 后按空格，可一次上屏「你好，你好！」。\n"
     },
     {
       "id": "pyjj",
